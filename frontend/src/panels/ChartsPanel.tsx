@@ -1,6 +1,7 @@
 // Courbes de la journée. Une seule échelle par graphique ; même axe des heures partout.
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { sideNames } from "../labels";
 import { useStore } from "../store";
 import type { SeriesPoint } from "../types";
 
@@ -19,10 +20,44 @@ const CHARTS: { title: string; curve: Curve }[] = [
 
 const time = (h: number): string => `${Math.floor(h % 24)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
 
+/** Équipe à prévoir selon la prévision : la même prédiction sert aux robots et aux humains. */
+function Staffing() {
+  const { worlds } = useStore();
+  const { staffing } = worlds.at(-1)!.info;
+  return (
+    <>
+      <h3>Équipe à prévoir</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tranche</th>
+            <th>Commandes/h</th>
+            <th>Opérateurs d'emballage</th>
+            <th>Préparateurs, sans robots</th>
+          </tr>
+        </thead>
+        <tbody>
+          {staffing.map((row, i) => (
+            <tr key={row.hour}>
+              <td>
+                {Math.floor(row.hour % 24)} h – {Math.floor((staffing[i + 1]?.hour ?? row.hour + 2) % 24)} h
+              </td>
+              <td>{Math.round(row.commandes_par_heure)}</td>
+              <td>{row.operateurs}</td>
+              <td>{row.preparateurs}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">Au plus fort de chaque tranche, d'après la prévision.</p>
+    </>
+  );
+}
+
 export function ChartsPanel() {
   const { worlds } = useStore();
   const double = worlds.length > 1;
-  const names = double ? (worlds[0].info.title === "Vous" ? ["Vous", "IA"] : ["Référence", "RoboHive"]) : ["RoboHive"];
+  const names = sideNames(worlds.map((w) => w.info.title));
   // L'entité garde sa couleur : RoboHive (ou l'IA) en bleu, la référence en orange.
   const colors = double ? ["#e76624", "#338ced"] : ["#338ced"];
   const length = Math.max(...worlds.map((w) => w.slow.series.length));
@@ -64,6 +99,7 @@ export function ChartsPanel() {
           </figure>
         );
       })}
+      <Staffing />
     </>
   );
 }

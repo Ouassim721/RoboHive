@@ -77,6 +77,25 @@ class ForecastService:
                 best, delay = value, float(step)
         return best, delay
 
+    def staffing(self, block_hours: int = 2) -> list[dict[str, float]]:
+        """Équipe à prévoir par tranche horaire : la prévision sert aussi à planifier les humains.
+
+            postes = plafond( commandes par heure au plus fort / (cadence d'une personne × taux d'occupation) )
+
+        Le taux d'occupation visé (75 %) laisse une marge : à 100 %, la moindre variation crée une file d'attente.
+        """
+        config = self.config
+        work, humans = config.work, config.humans
+        seconds_per_parcel = (work.pack_human + 0.5) * config.tick_seconds  # une ligne supplémentaire sur deux colis
+        pace = {"operateurs": 3600 / seconds_per_parcel, "preparateurs": humans.orders_per_picker_hour}
+        rows = []
+        for start in np.arange(config.start_hour, config.start_hour + config.duration_hours, block_hours):
+            rate = max(self._slot_value(start + h) for h in np.arange(0, block_hours, SLOT_MINUTES / 60))
+            rate *= 60 / SLOT_MINUTES
+            rows.append({"hour": float(start), "commandes_par_heure": round(rate, 1),
+                         **{role: int(np.ceil(rate / (p * humans.target_occupancy))) for role, p in pace.items()}})
+        return rows
+
     def day_curve(self) -> list[float]:
         """Commandes prévues par créneau de 30 min, sur toute la journée (courbe de l'interface)."""
         return [round(float(v), 2) for v in self.base]

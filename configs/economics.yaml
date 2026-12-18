@@ -19,8 +19,7 @@ emplois:
   robots_par_superviseur: 25
   qualite_pour_100_commandes_h: 0.8
   planification_et_donnees: 2       # postes de prévision, de dimensionnement et d'analyse, modes robotisés
-  volume_supplementaire: 0.40       # croissance du volume permise par la capacité gagnée (mode hybride)
-  volume_supplementaire_robots: 0.40
+  part_capacite_utilisee: 1.0       # part de la capacité gagnée (mesurée) que de nouvelles commandes viennent remplir
   penibilite:                       # indice de 0 (aucune) à 10, avis d'expert supposé
     preparateur: 8
     operateur: 4

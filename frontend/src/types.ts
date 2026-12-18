@@ -172,6 +172,7 @@ export interface StaticWorld {
   halo: [number, number];
   forecast: number[];
   forecast_model: string;
+  staffing: { hour: number; commandes_par_heure: number; operateurs: number; preparateurs: number }[];
   layout: {
     name: string;
     width: number;
@@ -203,5 +204,5 @@ export interface Meta {
   figures: { file: string; title: string }[];
   scenarios: { name: string; description: string }[];
   replays: string[];
-  chapters: { title: string; minutes: number | null; notes: string }[];
+  chapters: { title: string; minutes: number | null; notes: string; tab: string | null }[];
 }

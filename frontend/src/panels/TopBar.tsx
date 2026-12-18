@@ -2,7 +2,7 @@
 
 import { Columns2, Gamepad2, MessageCircle, PanelRight, Pause, Play, SkipForward } from "lucide-react";
 import { SCENARIOS } from "../labels";
-import { send, update, useStore } from "../store";
+import { send, toggleNarration, update, useStore } from "../store";
 
 const SPEEDS = [0.25, 0.5, 1, 2, 5, 10, 25, 50];
 
@@ -14,10 +14,6 @@ export function TopBar() {
     const scenario = view === "challenge" ? "defiez_ia" : info.scenario;
     send({ type: "start", scenario, view, seed: info.seed });
     send({ type: "time", paused: false });
-  };
-  const toggleNarration = () => {
-    if (!narration) send({ type: "time", speed: 0.5 });
-    update({ narration: !narration });
   };
   return (
     <header className="topbar">
@@ -34,7 +30,7 @@ export function TopBar() {
       </div>
       <time className="clock">{fast.clock}</time>
       <div className="transport">
-        <button className="primary" onClick={() => send({ type: "time", paused: !s.paused })} title={s.paused ? "Lancer" : "Mettre en pause"}>
+        <button className="primary" onClick={() => send({ type: "time", paused: !s.paused })} title={s.paused ? "Lancer (touche P)" : "Mettre en pause (touche P)"}>
           {s.paused ? <Play size={17} /> : <Pause size={17} />}
           {s.paused ? "Lancer" : "Pause"}
         </button>
@@ -69,7 +65,7 @@ export function TopBar() {
             <PanelRight size={16} /> Panneaux
           </button>
         )}
-        <button aria-pressed={narration} onClick={toggleNarration} title="Ralentit et affiche toutes les intentions">
+        <button aria-pressed={narration} onClick={toggleNarration} title="Ralentit et affiche toutes les intentions (touche N)">
           <MessageCircle size={16} /> Narration
         </button>
         <button aria-pressed={s.view === "split"} onClick={() => start(s.view === "split" ? "single" : "split")} title="Référence et RoboHive côte à côte, mêmes commandes">

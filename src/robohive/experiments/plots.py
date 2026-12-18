@@ -318,10 +318,74 @@ def resilience() -> None:
     save(fig, "d7_resilience")
 
 
+def fleet_size() -> None:
+    """F16 : coût par commande à temps selon la flotte et les places de recharge."""
+    if (table := load("dimensionnement", "")) is None:
+        return
+    grid = table.pivot(index="places", columns="robots", values="cout_par_commande_a_temps")
+    fig, ax = plt.subplots(figsize=(7.5, 2.7), layout="constrained")
+    ramp = matplotlib.colors.LinearSegmentedColormap.from_list("bleu", ["#eaf2fd", "#257de0", "#0d3c75"])
+    # Au-delà de 40 €, la combinaison est mauvaise quoi qu'il arrive : on garde les nuances pour les autres.
+    ax.imshow(grid.clip(upper=40), cmap=ramp, aspect="auto")
+    best = np.unravel_index(np.argmin(grid.to_numpy()), grid.shape)
+    for (i, j), value in np.ndenumerate(grid.to_numpy()):
+        ax.text(j, i, number(value, 1), ha="center", va="center", fontweight="bold" if (i, j) == best else "normal",
+                color="white" if value > 20 else INK)
+    ax.add_patch(plt.Rectangle((best[1] - 0.48, best[0] - 0.46), 0.96, 0.92, fill=False, ec="#f47230", lw=2.5))
+    ax.set(title="Coût par commande partie à temps (€), le meilleur encadré", xlabel="robots",
+           ylabel="places de recharge", xticks=range(grid.shape[1]), yticks=range(grid.shape[0]))
+    ax.set_xticklabels(grid.columns)
+    ax.set_yticklabels(grid.index)
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    save(fig, "f16_dimensionnement")
+
+
+def jobs() -> None:
+    """F19 : postes par métier selon l'organisation."""
+    from robohive.metrics.economics import jobs_report
+
+    if (report := jobs_report()) is None:
+        return
+    # Ordre fixe des métiers, une couleur chacun ; l'encadrement, constant, est en gris.
+    hues = ["#f47230", "#257de0", "#00b894", "#f2a600", "#e24d8b", "#8a78e8", "#12a12b", GREY]
+    colors = dict(zip(report["roles"], hues, strict=True))
+    fig, ax = plt.subplots(figsize=(9, 3.2), layout="constrained")
+    names = [m["nom"] for m in report["modes"]]
+    left = np.zeros(len(names))
+    for role, title in report["roles"].items():
+        values = np.array([m["postes"][role] for m in report["modes"]])
+        ax.barh(names, values, left=left, color=colors[role], height=0.62, label=title, edgecolor="white", lw=1.5)
+        left += values
+    for i, mode in enumerate(report["modes"]):
+        text = f"{mode['total']:.0f} postes, pénibilité {number(mode['penibilite'], 1)}/10"
+        ax.text(left[i] + 1, i, text, va="center")
+    ax.set(title="Postes nécessaires dans un entrepôt de 100 emplois", xlim=(0, max(left) * 1.35))
+    ax.invert_yaxis()
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    fig.legend(loc="outside lower center", ncols=4)
+    save(fig, "f19_emplois")
+
+
+def ray_speed() -> None:
+    """F20 : durée du même travail selon le nombre de processus."""
+    if (table := load("ray_benchmark", "")) is None:
+        return
+    table["variante"] = ["Séquentiel" if n == 1 else f"Ray, {n} processus" for n in table["processus"]]
+    for key in ("duree_s", "demarrage_s"):
+        table[f"{key}_moy"], table[f"{key}_ecart"] = table[key], 0
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9, 2), layout="constrained")
+    bars(left, table, "duree_s", "Calcul de 16 simulations (s)", set(table["variante"][1:]), digits=0)
+    bars(right, table, "demarrage_s", "Démarrage, une seule fois (s)", set(), digits=0, labels=False)
+    save(fig, "f20_ray")
+
+
 def main() -> None:
     """Trace tout ce qui peut l'être."""
     for draw in (allocation, planning, energy, communication, central_failure, forecasting, policy_maps,
-                 learning_curves, federated, learned_in_warehouse, vision, slotting, modes, resilience):
+                 learning_curves, federated, learned_in_warehouse, vision, slotting, modes, resilience,
+                 fleet_size, jobs, ray_speed):
         draw()
 
 

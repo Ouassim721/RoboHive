@@ -87,9 +87,16 @@ class Hub:
             await asyncio.sleep(max(0.001, FRAME_SECONDS - (loop.time() - now)))
 
 
+def _ignore_closed_browser(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    """Sous Windows, fermer l'onglet affiche une longue erreur sans conséquence : on la tait, et elle seule."""
+    if not isinstance(context.get("exception"), ConnectionResetError):
+        loop.default_exception_handler(context)
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     """Démarre la boucle de simulation avec le serveur et l'arrête proprement."""
+    asyncio.get_running_loop().set_exception_handler(_ignore_closed_browser)
     application.state.hub = Hub()
     task = asyncio.create_task(application.state.hub.run())
     yield
@@ -131,7 +138,7 @@ def meta() -> dict[str, Any]:
     """Listes affichées dans les menus."""
     scenarios = [{"name": n, "description": read_yaml(CONFIGS / "scenarios" / f"{n}.yaml").get("description", "")}
                  for n in list_scenarios()]
-    chapters = [{"title": c["title"], "minutes": c.get("minutes"), "notes": c.get("notes", "")}
+    chapters = [{"title": c["title"], "minutes": c.get("minutes"), "notes": c.get("notes", ""), "tab": c.get("tab")}
                 for c in load_chapters()]
     figures = [{"file": f"{name}.png", "title": title} for name, title in FIGURE_TITLES.items()
                if (FIGURES / f"{name}.png").exists()]

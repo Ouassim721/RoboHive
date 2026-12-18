@@ -62,7 +62,7 @@ def answer_yield(robot: RobotAgent, message: ACLMessage) -> None:
     if (free or theirs > mine) and step_aside(robot, requester):
         engine.send_reply(message, Performative.ACCEPT_PROPOSAL, priorite=mine)
         engine.traffic.note_negotiation(robot.name, requester.name, "cède le passage")
-        why = "il est inactif" if free else f"priorité {mine:.1f} contre {theirs:.1f}"
+        why = "il est inactif" if free else f"priorité {mine:.1f} contre {theirs:.1f}".replace(".", ",")
         engine.log("conflit", f"{robot.name} cède le passage à {requester.name} ({why})")
     else:
         engine.send_reply(message, Performative.REJECT_PROPOSAL, priorite=mine)

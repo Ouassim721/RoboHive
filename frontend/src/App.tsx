@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MapPanel } from "./map/MapPanel";
+import { CaptionBar, moveChapter } from "./panels/CaptionBar";
 import { ChallengePanel } from "./panels/ChallengePanel";
 import { ChaptersPanel } from "./panels/ChaptersPanel";
 import { ChartsPanel } from "./panels/ChartsPanel";
@@ -16,7 +17,7 @@ import { ReceptionPanel } from "./panels/ReceptionPanel";
 import { ResultsPanel } from "./panels/ResultsPanel";
 import { RobotPanel } from "./panels/RobotPanel";
 import { TopBar } from "./panels/TopBar";
-import { connect, state, useStore } from "./store";
+import { connect, send, state, toggleNarration, useStore } from "./store";
 
 const TABS = {
   commandes: { label: "Commandes", view: OrdersPanel },
@@ -39,6 +40,29 @@ export function App() {
   useEffect(() => {
     if (selected && state.session?.view !== "challenge") setTab("robot");
   }, [selected]);
+  // Chaque chapitre de la soutenance ouvre l'onglet dont il parle.
+  const chapter = session?.chapter ?? null;
+  useEffect(() => {
+    const wanted = chapter === null ? undefined : state.meta?.chapters[chapter]?.tab;
+    if (wanted && wanted in TABS) setTab(wanted as Tab);
+  }, [chapter, session?.version]);
+  // Raccourcis pour présenter sans chercher les boutons : P pause, N narration, flèche droite un pas,
+  // Page suivante et précédente (télécommande de présentation) pour changer de chapitre.
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("input, select, textarea")) return;
+      const key = e.key.toLowerCase();
+      if (key === "p") send({ type: "time", paused: !state.session?.paused });
+      else if (key === "n") toggleNarration();
+      else if (e.key === "ArrowRight") send({ type: "time", step: 1 });
+      else if (e.key === "PageDown" || e.key === "PageUp") {
+        e.preventDefault();
+        moveChapter(e.key === "PageDown" ? 1 : -1);
+      }
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, []);
 
   if (!worlds.length || !session) {
     return (
@@ -63,6 +87,7 @@ export function App() {
               <MapPanel key={`${session.view}-${i}`} index={i} />
             ))}
           </div>
+          <CaptionBar />
           {double && <Legend compact />}
           <div className="bottom">
             <EventLog />

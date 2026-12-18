@@ -110,7 +110,10 @@ class WarehouseEngine(mesa.Model):
         self.supervisor = FleetSupervisorAgent(self)
         self.dock_manager = DockManagerAgent(self)
         spots = layout.cells["C"]
-        spots = spots[:self.config.fleet.n_chargers]
+        wanted = self.config.fleet.n_chargers or len(spots)
+        if wanted > len(spots):
+            raise ValueError(f"Le plan « {self.config.layout} » n'a que {len(spots)} places de recharge")
+        spots = spots[:wanted]
         self.stations = [ChargingStationAgent(self, i // 2 + 1, spots[i:i + 2]) for i in range(0, len(spots), 2)]
         entries, seats, exits = layout.cells["P"], layout.cells["o"], layout.cells["O"]
         self.packing_stations = [PackingStation(self, i, entries[i], seats[i], exits[i]) for i in range(len(entries))]

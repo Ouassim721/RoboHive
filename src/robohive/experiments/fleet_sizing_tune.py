@@ -4,7 +4,7 @@
 rassemble les résultats. Ici un essai = (nombre de robots, nombre de places de recharge) simulé sur plusieurs journées.
 
 Objectif : le **coût par commande partie à temps**. Trop peu de robots : des commandes en retard. Trop de robots : on
-paie des machines qui se gênent dans les allées. Comme il n'y a que 28 combinaisons, on les essaie toutes (grille) : le
+paie des machines qui se gênent dans les allées. Comme il n'y a que 21 combinaisons, on les essaie toutes (grille) : le
 résultat est certain, là où une recherche aléatoire pourrait passer à côté.
 
 Usage : python -m robohive.experiments.fleet_sizing_tune [--seeds 3] [--workers 8]
@@ -23,7 +23,7 @@ from robohive.core.config import ROOT
 from robohive.experiments.runner_ray import DEFAULT_WORKERS, Job, run_job
 
 ROBOTS = [4, 6, 8, 10, 12, 14, 16]
-CHARGERS = [2, 4, 6, 8]
+CHARGERS = [2, 3, 4]  # le plan « moyen » offre quatre places
 OUTPUT = ROOT / "experiments" / "results" / "dimensionnement.csv"
 
 

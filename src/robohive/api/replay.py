@@ -90,7 +90,7 @@ def record(session, steps: int, name: str) -> Path:
 def main() -> None:
     """Point d'entrée."""
     from robohive.api.schemas import ChapterCommand, StartCommand
-    from robohive.api.session import Session, load_chapters
+    from robohive.api.session import Session, chapter_ticks, load_chapters
 
     parser = argparse.ArgumentParser(description="Enregistre une simulation pour la rejouer plus tard")
     parser.add_argument("scenario", nargs="?", default="journee_type")
@@ -104,7 +104,7 @@ def main() -> None:
         for i, chapter in enumerate(load_chapters()):
             if chapter.get("record", True):
                 session.handle(ChapterCommand(type="chapter", index=i))
-                path = record(session, chapter.get("ticks", 240), f"chapitre-{i + 1}")
+                path = record(session, chapter_ticks(chapter), f"chapitre-{i + 1}")
                 print(path.name, f"{path.stat().st_size / 1e6:.2f} Mo")
         return
     session.handle(StartCommand(type="start", scenario=args.scenario, skip_to=args.from_hour,

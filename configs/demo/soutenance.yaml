@@ -1,8 +1,10 @@
 # Scénario de soutenance (§10.5) : huit chapitres, environ 11 minutes.
 # `after` est compté en pas (10 s simulées) depuis le début du chapitre ; à la vitesse ×1, 120 pas durent une minute.
+# `tab` : onglet ouvert au lancement du chapitre.
 # Chaque chapitre repart d'une scène neuve et identique : on peut les jouer dans le désordre ou les recommencer.
 chapters:
   - title: "Visite de l'entrepôt"
+    tab: robot
     minutes: 1
     notes: "Montrer les zones et la légende, puis cliquer sur un robot : croyances, désirs, intention."
     start: { scenario: journee_type, skip_to: 9.5 }
@@ -13,6 +15,7 @@ chapters:
       - { after: 42, text: "Un robot s'arrête toujours quand une personne approche : cette règle passe avant tout le reste." }
 
   - title: "Un camion arrive"
+    tab: reception
     minutes: 1.5
     notes: "Onglet Réception : image, classe prévue, confiance. Suivre une palette douteuse jusqu'au contrôle qualité."
     # Graine choisie pour que le réseau se trompe pendant le chapitre : c'est le cas intéressant à montrer.
@@ -25,6 +28,7 @@ chapters:
       - { after: 206, text: "Une personne a vérifié et corrigé : le réseau s'était trompé. L'humain garde la décision." }
 
   - title: "Les robots négocient"
+    tab: messages
     minutes: 1.5
     notes: "Onglet Messages, filtrer « propose ». Traits pointillés : appels d'offres. Traits pleins : chemins réservés."
     start: { scenario: interblocage, skip_to: 9.4, allocation: cnp }
@@ -45,6 +49,7 @@ chapters:
       - { after: 324, text: "13 h 30 : le pic commence. Regardez combien de robots travaillent de chaque côté." }
 
   - title: "Un robot tombe en panne"
+    tab: commandes
     minutes: 1
     notes: "Le robot en panne est en rouge. Ses missions sont remises aux enchères ; un technicien vient le réparer."
     start: { scenario: journee_type, skip_to: 10.5 }
@@ -60,13 +65,14 @@ chapters:
     minutes: 1
     notes: "À gauche, un serveur décide pour tous. À droite, les robots négocient. Le serveur est coupé à la même seconde."
     start: { scenario: journee_type, view: split, compare_allocation: hungarian, skip_to: 10.5 }
-    speed: 2
+    speed: 3
     actions:
-      - { after: 40, action: central_down }
+      - { after: 60, action: central_down }
     captions:
       - { after: 0, text: "À gauche, un serveur central décide. À droite, les robots négocient entre eux." }
-      - { after: 40, text: "On coupe le serveur central." }
-      - { after: 110, text: "À gauche, plus personne ne distribue le travail. À droite, un robot est élu et tout continue." }
+      - { after: 60, text: "On coupe le serveur central." }
+      - { after: 140, text: "À gauche, plus personne ne distribue le travail. À droite, un robot est élu et tout continue." }
+      - { after: 310, text: "À gauche, le compteur de commandes emballées est figé. À droite, il avance." }
 
   - title: "À vous de jouer"
     minutes: 1.5
@@ -77,6 +83,7 @@ chapters:
       - { after: 0, text: "Vous êtes le dispatcher. Choisissez une mission, puis un robot. En face, l'IA a les mêmes commandes." }
 
   - title: "Résultats et emplois"
+    tab: resultats
     minutes: 1.5
     notes: "Onglet Résultats : figures D1 à D8, puis le panneau Emplois. Dire clairement ce qui est mesuré et ce qui est supposé."
     start: { scenario: journee_type, skip_to: 14.0 }

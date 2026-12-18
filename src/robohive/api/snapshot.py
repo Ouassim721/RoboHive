@@ -29,6 +29,7 @@ def static_state(engine: WarehouseEngine) -> dict[str, Any]:
             "start_hour": config.start_hour, "duration_hours": config.duration_hours,
             "tick_seconds": config.tick_seconds, "halo": [config.humans.halo_stop, config.humans.halo_slow],
             "forecast": engine.forecast.day_curve(), "forecast_model": engine.forecast.model_name,
+            "staffing": engine.forecast.staffing(),
             "offpeak": config.energy.offpeak_hours, "bus": config.bus}
 
 

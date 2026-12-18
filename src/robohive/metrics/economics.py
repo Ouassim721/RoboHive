@@ -61,7 +61,8 @@ def jobs_by_mode(capacity: dict[str, float], assumptions: dict[str, Any] | None 
         V0 (volume de référence) est le volume que traitent les `reference_emplois` postes du mode manuel.
         postes d'un métier = volume / productivité du métier
 
-    Les modes robotisés apparaissent deux fois : à volume égal, puis avec le volume supplémentaire.
+    Les modes robotisés apparaissent deux fois : à volume égal, puis en remplissant la capacité gagnée
+    (capacité du mode / capacité du manuel, toutes deux mesurées).
     """
     a = assumptions or load_assumptions()["emplois"]
     manual = capacity["M1 manuel"]
@@ -84,8 +85,22 @@ def jobs_by_mode(capacity: dict[str, float], assumptions: dict[str, Any] | None 
 
     return {"M1 manuel": staff("M1 manuel", volume), "M2 robotisé": staff("M2 robotisé", volume),
             "M3 hybride": staff("M3 hybride", volume),
-            "M2, volume accru": staff("M2 robotisé", volume * (1 + a["volume_supplementaire_robots"])),
-            "M3, volume accru": staff("M3 hybride", volume * (1 + a["volume_supplementaire"]))}
+            "M2, volume accru": staff("M2 robotisé", volume * extra_volume("M2 robotisé", capacity, a)),
+            "M3, volume accru": staff("M3 hybride", volume * extra_volume("M3 hybride", capacity, a))}
+
+
+def extra_volume(mode: str, capacity: dict[str, float], a: dict[str, Any]) -> float:
+    """Multiplicateur de volume permis par la capacité gagnée (1 = pas de croissance)."""
+    return 1 + max(0.0, capacity[mode] / capacity["M1 manuel"] - 1) * a["part_capacite_utilisee"]
+
+
+def break_even_volume(jobs: dict[str, dict[str, float]], mode: str = "M3 hybride") -> float:
+    """Multiplicateur de volume qu'il faudrait pour retrouver autant de postes qu'en manuel.
+
+    Les postes fixes (encadrement, planification) ne dépendent pas du volume, les autres lui sont proportionnels.
+    """
+    fixed = jobs[mode]["encadrement"] + jobs[mode]["planification"]
+    return (sum(jobs["M1 manuel"].values()) - fixed) / (sum(jobs[mode].values()) - fixed)
 
 
 def hardship(staff: dict[str, float], assumptions: dict[str, Any] | None = None) -> float:
@@ -99,7 +114,7 @@ def sensitivity(capacity: dict[str, float], change: float = 0.5) -> list[dict[st
     base = load_assumptions()["emplois"]
     rows = []
     for key, value in base.items():
-        if key in ("penibilite", "reference_emplois", "volume_supplementaire_robots"):
+        if key in ("penibilite", "reference_emplois"):
             continue
         totals = []
         for factor in (1 - change, 1 + change):
@@ -121,5 +136,6 @@ def jobs_report() -> dict[str, Any] | None:
             "modes": [{"nom": name, "postes": {r: round(n, 1) for r, n in staff.items()},
                        "total": round(sum(staff.values()), 1), "penibilite": round(hardship(staff), 1)}
                       for name, staff in jobs.items()],
-            "volume_supplementaire": load_assumptions()["emplois"]["volume_supplementaire"],
+            "volume_supplementaire": round(extra_volume("M3 hybride", capacity, load_assumptions()["emplois"]) - 1, 3),
+            "volume_equilibre": round(break_even_volume(jobs), 1),
             "sensibilite": sensitivity(capacity)}

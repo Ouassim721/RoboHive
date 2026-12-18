@@ -48,6 +48,13 @@ def load_chapters() -> list[dict[str, Any]]:
     return read_yaml(CONFIGS / "demo" / "soutenance.yaml").get("chapters", [])
 
 
+def chapter_ticks(chapter: dict[str, Any]) -> int:
+    """Durée utile d'un chapitre : au moins sa durée annoncée, et toujours un peu après sa dernière légende."""
+    marks = [item["after"] for item in chapter.get("captions", []) + chapter.get("actions", [])]
+    announced = chapter.get("minutes", 1) * 60 * TICKS_PER_SECOND * chapter.get("speed", 1.0)
+    return int(max(announced, max(marks, default=0) + 60))
+
+
 class Session:
     """État complet de ce qui est montré à l'écran."""
 

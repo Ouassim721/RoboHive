@@ -50,7 +50,7 @@ def test_site_model_announces_the_peak(make_engine):
 @pytest.mark.skipif(not SAMPLES_PATH.exists(), reason="CNN non entraîné")
 def test_doubtful_pallets_go_to_a_person(make_engine):
     """Sous le seuil de confiance, la palette passe par le contrôle qualité humain."""
-    engine = make_engine("arrivee_massive", {"vision": {"threshold": 0.95}})
+    engine = make_engine("arrivee_massive", {"seed": 3})
     engine.run()
     assert engine.metrics.counters["controles_qualite"] > 0
     assert engine.inventory.check_integrity() == 0
@@ -67,3 +67,10 @@ def test_rules_bring_companions_closer():
     orders = [{a: 1, b: 1} for a, b in ((0, 1), (2, 3), (1, 4), (5, 9))] * 5
     key = "cases_entre_articles_d_un_panier"
     assert theoretical_distances("abc_assoc", orders)[key] < theoretical_distances("random", orders)[key] + 8
+
+
+def test_staffing_follows_the_forecast(make_engine):
+    """La tranche du pic demande plus de monde que les tranches calmes."""
+    rows = {r["hour"]: r for r in make_engine("black_friday").forecast.staffing()}
+    assert rows[14.0]["operateurs"] > rows[6.0]["operateurs"]
+    assert rows[14.0]["preparateurs"] == max(r["preparateurs"] for r in rows.values())

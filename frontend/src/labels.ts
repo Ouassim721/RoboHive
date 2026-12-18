@@ -133,3 +133,10 @@ export const batteryColor = (soc: number): string => (soc > 50 ? "#22c06a" : soc
 
 export const fr = (value: number, digits = 0): string =>
   value.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** Noms courts des simulations affichées côte à côte, d'après le titre du premier plan. */
+export function sideNames(titles: string[]): string[] {
+  if (titles.length < 2) return ["RoboHive"];
+  if (titles[0] === "Vous") return ["Vous", "IA"];
+  return [titles[0].startsWith("Référence") ? "Référence" : titles[0].replace("Serveur central", "Central"), "RoboHive"];
+}

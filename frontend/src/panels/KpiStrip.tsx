@@ -1,6 +1,6 @@
 // Indicateurs en direct. En écran partagé, chaque tuile compare les deux entrepôts.
 
-import { fr } from "../labels";
+import { fr, sideNames } from "../labels";
 import { useStore } from "../store";
 import type { World } from "../types";
 
@@ -33,6 +33,7 @@ const TILES: Tile[] = [
 export function KpiStrip() {
   const { worlds } = useStore();
   const double = worlds.length > 1;
+  const names = sideNames(worlds.map((w) => w.info.title));
   return (
     <section className="kpis" aria-label="Indicateurs">
       {TILES.map((tile) => {
@@ -44,7 +45,7 @@ export function KpiStrip() {
             <div>
               {values.map((v, i) => (
                 <strong key={i} className={best === i ? "best" : double ? "other" : ""}>
-                  {double && <small>{i === 0 ? (worlds[0].info.title === "Vous" ? "Vous" : "Réf.") : worlds[0].info.title === "Vous" ? "IA" : "RoboHive"}</small>}
+                  {double && <small>{names[i].replace("Référence", "Réf.")}</small>}
                   {tile.show(v)}
                 </strong>
               ))}

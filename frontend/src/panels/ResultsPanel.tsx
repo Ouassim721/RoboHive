@@ -9,6 +9,7 @@ interface Jobs {
   capacite: Record<string, number>;
   modes: { nom: string; postes: Record<string, number>; total: number; penibilite: number }[];
   volume_supplementaire: number;
+  volume_equilibre: number;
   sensibilite: { hypothese: string; moins: number; plus: number }[];
 }
 
@@ -30,7 +31,7 @@ const ASSUMPTIONS: Record<string, string> = {
   robots_par_superviseur: "Robots par superviseur",
   qualite_pour_100_commandes_h: "Postes de contrôle qualité",
   planification_et_donnees: "Planification et données",
-  volume_supplementaire: "Volume supplémentaire",
+  part_capacite_utilisee: "Capacité gagnée réellement remplie",
 };
 const signed = (v: number): string => (v > 0 ? `+${fr(v)}` : fr(v));
 
@@ -40,8 +41,8 @@ function JobsView({ jobs }: { jobs: Jobs }) {
     <section className="jobs">
       <h3>Emplois selon l'organisation</h3>
       <p className="hint">
-        Base : un entrepôt manuel de {fr(jobs.modes[0].total)} postes. « Volume accru » : {signed(jobs.volume_supplementaire * 100)} % de commandes.
-        Productivités mesurées en simulation, autres valeurs supposées.
+        Base : un entrepôt manuel de {fr(jobs.modes[0].total)} postes. « Volume accru » : la capacité gagnée est remplie,
+        soit {signed(jobs.volume_supplementaire * 100)} % de commandes en hybride. Productivités mesurées en simulation, autres valeurs supposées.
       </p>
       {jobs.modes.map((mode) => (
         <div key={mode.nom} className="mode">
@@ -64,6 +65,10 @@ function JobsView({ jobs }: { jobs: Jobs }) {
           </li>
         ))}
       </ul>
+      <p>
+        L'automatisation réduit le nombre de postes. En mode hybride, il faudrait {fr(jobs.volume_equilibre, 1)} fois plus de commandes pour
+        retrouver les {fr(jobs.modes[0].total)} postes de départ.
+      </p>
       <h4>Solde d'emplois du mode hybride si une hypothèse varie de ±50 %</h4>
       <table>
         <thead>

@@ -9,7 +9,7 @@ from starlette.websockets import WebSocketDisconnect
 from robohive.api import replay
 from robohive.api.schemas import StartCommand, parse_command
 from robohive.api.server import app
-from robohive.api.session import Session, load_chapters
+from robohive.api.session import Session, chapter_ticks, load_chapters
 
 
 @pytest.fixture
@@ -105,7 +105,8 @@ def test_replay_shows_exactly_what_was_recorded(tmp_path, monkeypatch):
 def test_every_chapter_runs(index):
     session = Session()
     session.handle(parse_command({"type": "chapter", "index": index}))
-    session.advance(load_chapters()[index].get("ticks", 240))
+    session.advance(chapter_ticks(load_chapters()[index]))
+    assert session.captions[-1]["tick"] <= session.worlds[-1].engine.tick
     assert not session.agenda
     for world in session.worlds:
         assert world.engine.metrics.counters["collisions"] == 0
@@ -118,7 +119,7 @@ def test_cutting_the_server_only_stops_the_centralised_side():
     session.handle(parse_command({"type": "chapter", "index": index}))
     left, right = (w.engine for w in session.worlds)
     assert left.allocator.centralized and not right.allocator.centralized
-    session.advance(60)
+    session.advance(80)
     assert left.central_down and right.central_down
     before = [e.metrics.counters["taches_attribuees"] for e in (left, right)]
     session.advance(240)

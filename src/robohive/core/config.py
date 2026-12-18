@@ -155,6 +155,8 @@ class HumansConfig(Strict):
     halo_slow: int = 3
     decision_ticks: int = 3
     visible_tasks: int = 6
+    orders_per_picker_hour: float = 3.1  # cadence mesurée en mode manuel (campagne `capacite`)
+    target_occupancy: float = 0.75
 
 
 class WorkConfig(Strict):

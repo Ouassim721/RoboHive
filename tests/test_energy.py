@@ -63,3 +63,11 @@ def test_predictive_policy_keeps_enough_robots(charging):
     """Trop de robots déjà en charge : la règle de disponibilité interdit d'en ajouter un."""
     policy = PredictivePolicy(EnergyConfig())
     assert policy.decide(60, context(demand_peak=2.5, demand_now=1.2, charging=charging)).action == "work"
+
+
+def test_number_of_chargers_is_respected(make_engine):
+    """Le réglage agit vraiment, et une valeur impossible est refusée au lieu d'être ignorée."""
+    engine = make_engine("journee_type", {"fleet": {"n_chargers": 2}})
+    assert sum(len(s.spots) for s in engine.stations) == 2
+    with pytest.raises(ValueError, match="places de recharge"):
+        make_engine("journee_type", {"fleet": {"n_chargers": 8}})

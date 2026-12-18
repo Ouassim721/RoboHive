@@ -92,3 +92,16 @@ def test_person_assigns_a_task(page: sync_api.Page) -> None:
         page.wait_for_timeout(200)
     robot = next(r for r in state(page)["worlds"][0]["fast"]["robots"] if r["id"] == name)
     assert robot["task"], robot
+
+
+def test_presenter_moves_through_chapters(page: sync_api.Page) -> None:
+    """Page suivante lance le chapitre suivant, ouvre le bon onglet et affiche sa légende."""
+    page.goto("/")
+    page.locator(".map-canvas canvas").first.wait_for()
+    page.keyboard.press("PageDown")
+    page.get_by_text("1/8 · Visite de l'entrepôt").wait_for(timeout=15_000)
+    page.keyboard.press("PageDown")
+    page.get_by_text("2/8 · Un camion arrive").wait_for(timeout=15_000)
+    sync_api.expect(page.get_by_role("tab", name="Réception")).to_have_attribute("aria-selected", "true")
+    page.get_by_label("Chapitre précédent").click()
+    page.get_by_text("1/8 · Visite de l'entrepôt").wait_for(timeout=15_000)

@@ -90,6 +90,12 @@ export function send(command: Record<string, unknown>): void {
   else showError("Serveur injoignable : relancer « make demo »");
 }
 
+/** Mode narration : au ralenti, avec les intentions de tous les robots à l'écran. */
+export function toggleNarration(): void {
+  if (!state.narration) send({ type: "time", speed: 0.5 });
+  update({ narration: !state.narration });
+}
+
 type Message =
   | { type: "init"; worlds: StaticWorld[]; session: SessionInfo }
   | { type: "frame"; worlds: { fast: Fast; slow?: Slow }[]; session: SessionInfo }

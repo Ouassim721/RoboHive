@@ -79,7 +79,9 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
 .alert { background: #e5484d; color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
 .alert.warn { background: #fbb315; color: #14100a; }
 .alert.good { background: #0c8a43; }
-.caption { min-height: 64px; display: grid; align-content: center; background: var(--raised); border-top: 1px solid var(--line); padding: 8px 20px; font-size: 17px; text-align: center; }
+.caption { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--raised); border-top: 1px solid var(--line); padding: 8px 14px; font-size: 18px; text-align: center; }
+.caption > div { flex: 1; }
+.caption small { color: var(--muted); font-size: 12.5px; }
 .caption-event { color: var(--accent); font-size: 15px; }
 
 .legend { padding: 12px 14px; background: var(--surface); border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; font-size: 13px; }
@@ -189,3 +191,5 @@ table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { text-align: right; padding: 4px 2px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 th { color: var(--muted); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; }
+td:first-child { white-space: nowrap; }
+.jobs td:first-child { white-space: normal; }

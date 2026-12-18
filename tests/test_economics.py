@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from robohive.metrics.economics import hardship, jobs_by_mode, load_assumptions, sensitivity
+from robohive.metrics.economics import break_even_volume, hardship, jobs_by_mode, load_assumptions, sensitivity
 
 CAPACITY = {"M1 manuel": 20.0, "M2 robotisé": 30.0, "M3 hybride": 30.0}
 
@@ -33,5 +33,13 @@ def test_equal_volume_means_fewer_jobs_and_less_hardship():
 def test_sensitivity_covers_each_assumption():
     """Chaque hypothèse numérique est testée à la baisse et à la hausse."""
     rows = {r["hypothese"]: r for r in sensitivity(CAPACITY)}
-    assert {"volume_supplementaire", "quais_pour_100_commandes_h", "robots_par_technicien"} <= set(rows)
-    assert rows["volume_supplementaire"]["plus"] > rows["volume_supplementaire"]["moins"]
+    assert {"part_capacite_utilisee", "quais_pour_100_commandes_h", "robots_par_technicien"} <= set(rows)
+    assert rows["part_capacite_utilisee"]["plus"] > rows["part_capacite_utilisee"]["moins"]
+
+
+def test_break_even_volume_restores_the_jobs():
+    """Avec ce volume, le mode hybride emploie bien autant de monde que le manuel."""
+    jobs = jobs_by_mode(CAPACITY)
+    factor, hybrid = break_even_volume(jobs), jobs["M3 hybride"]
+    fixed = hybrid["encadrement"] + hybrid["planification"]
+    assert fixed + factor * (sum(hybrid.values()) - fixed) == pytest.approx(100)

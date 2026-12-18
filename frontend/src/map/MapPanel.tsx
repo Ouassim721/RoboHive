@@ -18,7 +18,7 @@ function pickRobot(index: number, id: string): void {
 export function MapPanel({ index }: { index: number }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<WarehouseView | null>(null);
-  const { worlds, session, narration } = useStore();
+  const { worlds, session } = useStore();
   const world = worlds[index];
 
   useEffect(() => {
@@ -33,8 +33,6 @@ export function MapPanel({ index }: { index: number }) {
   }, [index]);
 
   const fast = world?.fast;
-  const caption = session?.captions.filter((c) => fast && c.tick <= fast.tick).at(-1);
-  const spoken = narration && index === worlds.length - 1 ? world?.slow.events.at(-1) : undefined;
   return (
     <section className="map">
       <div className="map-frame">
@@ -52,16 +50,6 @@ export function MapPanel({ index }: { index: number }) {
       <button className="icon-button map-fit" title="Vue d'ensemble (double-clic sur le plan)" onClick={() => view.current?.reset()}>
         <Maximize size={16} />
       </button>
-      {index === worlds.length - 1 && (caption || narration) && (
-        <div className="caption" aria-live="polite">
-          {caption && <p>{caption.text}</p>}
-          {spoken && (
-            <p className="caption-event">
-              {spoken.clock} · {spoken.text}
-            </p>
-          )}
-        </div>
-      )}
     </section>
   );
 }

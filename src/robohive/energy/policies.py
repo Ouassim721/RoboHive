@@ -111,7 +111,7 @@ class PredictivePolicy(EnergyPolicy):
             return EnergyDecision("work", reason="la flotte a besoin de moi")
         peak_ahead = ctx.demand_peak >= cfg.peak_ratio and ctx.demand_peak > 1.15 * ctx.demand_now
         if peak_ahead and soc < 82 and ctx.queue <= 1:
-            return EnergyDecision("charge", 92.0, f"pic prévu dans {ctx.hours_to_peak:.1f} h, je me précharge")
+            return EnergyDecision("charge", 92.0, f"pic prévu dans {60 * ctx.hours_to_peak:.0f} min, je me précharge")
         if ctx.offpeak_price and soc < 80 and ctx.queue == 0:
             return EnergyDecision("charge", 95.0, "électricité en heures creuses")
         if ctx.open_tasks == 0 and soc < 65 and ctx.queue == 0:
