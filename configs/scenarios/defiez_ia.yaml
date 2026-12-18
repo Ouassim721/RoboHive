@@ -1,5 +1,8 @@
 description: "Un dispatcher humain réel affronte le Contract Net sur le même flux de commandes"
+layout: petit
 start_hour: 10
-duration_hours: 3
-fleet: { n_robots: 8 }
-orders: { rate_per_hour: 18 }
+duration_hours: 2
+fleet: { n_robots: 5 }
+orders: { rate_per_hour: 9 }
+trucks: { inbound_hours: [10.4], inbound_pallets: 4 }
+allocation: { strategy: cnp }

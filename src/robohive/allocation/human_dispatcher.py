@@ -42,3 +42,4 @@ class ManualAllocator(Allocator):
     """Aucune décision automatique : un vrai humain affecte les tâches dans l'interface (F17)."""
 
     name = "manual"
+    allows_queue = True  # la personne peut donner une mission d'avance à un robot occupé

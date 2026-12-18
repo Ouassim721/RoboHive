@@ -75,5 +75,7 @@ def test_trucks_leave_on_schedule(make_engine):
     engine = make_engine("arrivee_massive")
     engine.run()
     assert all(t.state == "parti" for t in engine.dock_manager.trucks.values())
+    pallets = sum(t.total for t in engine.dock_manager.trucks.values())
+    assert pallets == len(engine.dock_manager.trucks) * engine.config.trucks.inbound_pallets  # jamais à quai deux fois
     shipped = [o for o in engine.inventory.orders.values() if o.shipped_at is not None]
     assert shipped and all(o.late == (o.shipped_at > o.deadline) for o in shipped)

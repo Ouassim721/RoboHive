@@ -38,8 +38,7 @@ class TrafficController:
     def __init__(self, engine: WarehouseEngine) -> None:
         self.engine = engine
         self.config = engine.config.planning
-        self.cooperative = self.config.strategy == "cooperative"
-        self.negotiates = self.config.strategy != "reactive"
+        self.cooperative = self.negotiates = False
         humans = engine.config.humans
         self.safety = SafetyLayer(humans.halo_stop, humans.halo_slow)
         self.table = ReservationTable()
@@ -53,6 +52,15 @@ class TrafficController:
         self.deadlocks_seen: dict[frozenset[str], int] = {}
         self.negotiations: deque[dict] = deque(maxlen=12)
         self.heat: dict[Cell, int] = {}
+        self.set_strategy(self.config.strategy)
+
+    def set_strategy(self, name: str) -> None:
+        """Choisit la stratégie de chemins ; les anciens plans et réservations sont oubliés."""
+        self.cooperative = name == "cooperative"
+        self.negotiates = name != "reactive"
+        self.table = ReservationTable()
+        self.plans.clear()
+        self.routes.clear()
 
     # --- Carte praticable -------------------------------------------------------------------------------
     def relaxed_neighbors(self, cell: Cell) -> list[Cell]:

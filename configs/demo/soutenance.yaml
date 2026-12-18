@@ -1,0 +1,10 @@
+# Scénario de soutenance (§10.5). `after` est compté en pas (10 s simulées) depuis le début du chapitre.
+chapters:
+  - title: "Visite de l'entrepôt"
+    minutes: 1
+    ticks: 120
+    notes: "Présenter les zones, la légende et un robot (clic : fiche BDI)."
+    start: { scenario: journee_type, skip_to: 9.0 }
+    speed: 0.5
+    captions:
+      - { after: 0, text: "Chaque robot est un agent autonome : sa bulle dit ce qu'il veut faire, et pourquoi." }

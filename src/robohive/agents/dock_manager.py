@@ -60,7 +60,9 @@ class DockManagerAgent(mesa.Agent):
             truck = self.trucks[message.content["camion"]]
             if message.content["evenement"] == "arrive":
                 late = message.content["retard_min"]
-                self.waiting.append(truck.number)
+                # Le message peut arriver après la perception directe : ne jamais mettre un camion à quai deux fois.
+                if truck.state == "attente" and truck.number not in self.waiting:
+                    self.waiting.append(truck.number)
                 delay = f" avec {late} min de retard" if late > 2 else ""
                 self.model.log("camion", f"Camion {truck.name} arrivé{delay}")
         # Perception directe du quai : un camion reparti libère la place même si son message s'est perdu.

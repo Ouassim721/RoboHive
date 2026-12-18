@@ -81,6 +81,10 @@ class TaskKind(str, Enum):
     LOAD = "charger"
 
 
+TASK_LABELS = {TaskKind.UNLOAD: "décharger", TaskKind.PUTAWAY: "ranger", TaskKind.REPLENISH: "réapprovisionner",
+               TaskKind.PICK: "prélever", TaskKind.LOAD: "charger"}
+
+
 class TaskState(str, Enum):
     """Cycle de vie d'une tâche."""
 
@@ -127,5 +131,5 @@ class Task:
     def label(self) -> str:
         """Nom court affiché dans l'interface."""
         if self.orders:
-            return f"{self.kind.value} #{', #'.join(str(o) for o in self.orders[:3])}"
-        return f"{self.kind.value} palette {self.pallet}"
+            return f"{TASK_LABELS[self.kind]} #{', #'.join(str(o) for o in self.orders[:3])}"
+        return f"{TASK_LABELS[self.kind]} palette {self.pallet}"

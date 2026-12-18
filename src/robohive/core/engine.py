@@ -50,7 +50,7 @@ from robohive.learning.vision.classifier_service import VisionService
 from robohive.metrics.kpis import Metrics
 from robohive.orders.catalog import build_catalog
 from robohive.orders.generator import OrderGenerator
-from robohive.orders.orders import Order, OrderStatus, Stop, Task, TaskKind
+from robohive.orders.orders import Order, OrderStatus, Stop, Task, TaskKind, TaskState
 from robohive.planning.traffic import TrafficController
 from robohive.warehouse.inventory import Inventory
 from robohive.warehouse.layout import Cell, load_layout
@@ -241,6 +241,32 @@ class WarehouseEngine(mesa.Model):
     def dispatcher_fatigue(self) -> float:
         """Fatigue du dispatcher humain : elle monte de 0 à 1 en huit heures (hypothèse de simulation)."""
         return min(1.0, self.tick / self.clock.ticks(8 * 60))
+
+    # --- Commandes en direct (interface) ---------------------------------------------------------------------
+    def set_strategy(self, kind: str, name: str) -> None:
+        """Change une stratégie en cours de simulation ; les tâches déjà acceptées se poursuivent."""
+        if kind == "allocation":
+            self.config.allocation.strategy = name
+            self.allocator = make_allocator(name, self)
+        elif kind == "planning":
+            self.config.planning.strategy = name
+            self.traffic.set_strategy(name)
+        elif kind == "energy":
+            self.config.energy.policy = name
+            self.energy_policy = make_energy_policy(self.config.energy)
+        else:
+            raise ValueError(f"Stratégie inconnue : {kind}")
+        self.log("reglage", f"Nouvelle stratégie ({kind}) : {name}")
+
+    def assign_manually(self, task_id: int, robot_name: str) -> str:
+        """Ordre donné par une vraie personne (F17). Renvoie la raison d'un refus, ou une chaîne vide."""
+        task, robot = self.inventory.tasks.get(task_id), self.robots.get(robot_name)
+        if task is None or robot is None or task.state is not TaskState.OPEN:
+            return "mission indisponible"
+        if reason := robot.refusal_reason(task):
+            return reason
+        self.send(Performative.REQUEST, self.supervisor.name, robot_name, {"tache": task_id, "type": task.kind.value})
+        return ""
 
     # --- Suivi des tâches ----------------------------------------------------------------------------------
     def on_assigned(self, task: Task, owner: str) -> None:

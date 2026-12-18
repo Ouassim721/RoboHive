@@ -40,5 +40,5 @@ ignore = ["UP042"]  # (str, Enum) est voulu : la valeur affichée est celle envo
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
-asyncio_mode = "auto"
+addopts = "-q -p no:asyncio"
+filterwarnings = ["ignore::DeprecationWarning:fastapi"]
