@@ -1,7 +1,7 @@
 # Bilan final — RoboHive (18 décembre 2026)
 
 **Le projet est terminé et la démonstration fonctionne de bout en bout.** Tous les MUST et tous les SHOULD sont faits.
-Les 206 tests passent, les huit chapitres de la soutenance ont été joués dans un vrai navigateur sans anomalie, et le
+Les 206 tests passent (celui de SPADE est sauté si le serveur Docker est éteint), les huit chapitres de la soutenance ont été joués dans un vrai navigateur sans anomalie, et le
 dépôt a été vérifié depuis un clone neuf. Rien n'a été poussé sur GitHub.
 
 ## 1. Ce qui a été réalisé
