@@ -1,0 +1,4 @@
+description: "Trois camions entrants en même temps"
+start_hour: 7
+duration_hours: 5
+trucks: { inbound_hours: [7.3, 7.3, 7.3], inbound_delay_minutes: 1 }

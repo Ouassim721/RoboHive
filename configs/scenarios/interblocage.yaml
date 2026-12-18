@@ -1,0 +1,8 @@
+description: "Deux zones reliées par un couloir d'une seule case : piège à robots"
+layout: interblocage
+start_hour: 9
+duration_hours: 4
+fleet: { n_robots: 6, initial_soc: [80, 95] }
+orders: { rate_per_hour: 14 }
+trucks: { inbound_hours: [9.2, 10.5], inbound_pallets: 4 }
+humans: { n_station_operators: 1 }

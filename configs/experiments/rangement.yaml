@@ -1,0 +1,9 @@
+# F9 : où ranger les produits ?
+question: "Ranger selon les ventes et les achats conjoints réduit-il les trajets ?"
+seeds: 8
+scenarios: [journee_type]
+variants:
+  "Au hasard": { slotting: random }
+  "ABC (ventes)": { slotting: abc }
+  "ABC + associations": { slotting: abc_assoc }
+kpis: [taux_a_temps, delai_moyen_min, distance_par_commande_m, utilisation]

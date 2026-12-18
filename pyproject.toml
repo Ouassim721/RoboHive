@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robohive"
+version = "1.0.0"
+description = "RoboHive : entrepôt intelligent multi-agents (projet IAD, Master SDA)"
+authors = [{ name = "Ouassim Derja" }, { name = "Badreddine Benhila" }]
+requires-python = ">=3.11"
+dependencies = [
+    # Simulation et calcul
+    "mesa>=3.3,<4", "networkx", "numpy", "pandas", "scipy", "pydantic>=2", "pyyaml",
+    # Interface web
+    "fastapi", "uvicorn[standard]", "httpx",
+    # Agents FIPA-ACL sur XMPP
+    "spade>=4.1",
+    # Calcul distribué
+    "ray[tune]",
+    # Apprentissage (tout fonctionne sur CPU)
+    "scikit-learn", "lightgbm", "mlxtend", "torch", "torchvision",
+    # Figures et rapports PDF
+    "matplotlib", "typst", "jinja2", "openpyxl",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "pytest-xdist", "ruff", "playwright", "nbformat", "nbclient", "ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests", "tools"]
+extend-exclude = ["cours", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["UP042"]  # (str, Enum) est voulu : la valeur affichée est celle envoyée en JSON
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:asyncio"
+filterwarnings = ["ignore::DeprecationWarning:fastapi"]

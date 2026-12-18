@@ -1,0 +1,15 @@
+# D5 : que coûte la communication, et que se passe-t-il quand elle se dégrade ?
+question: "Quel compromis entre performance, nombre de messages et robustesse ?"
+seeds: 8
+scenarios: [panne_robot]
+variants:
+  "Centralisé, 0 %": { allocation: { strategy: hungarian } }
+  "Centralisé, 10 %": { allocation: { strategy: hungarian }, network: { loss: 0.1 } }
+  "Centralisé, 30 %": { allocation: { strategy: hungarian }, network: { loss: 0.3 } }
+  "Contract Net, 0 %": { allocation: { strategy: cnp } }
+  "Contract Net, 10 %": { allocation: { strategy: cnp }, network: { loss: 0.1 } }
+  "Contract Net, 30 %": { allocation: { strategy: cnp }, network: { loss: 0.3 } }
+  "Enchères groupées, 0 %": { allocation: { strategy: batch_auction } }
+  "Enchères groupées, 10 %": { allocation: { strategy: batch_auction }, network: { loss: 0.1 } }
+  "Enchères groupées, 30 %": { allocation: { strategy: batch_auction }, network: { loss: 0.3 } }
+kpis: [commandes_emballees, taux_a_temps, delai_moyen_min, messages_par_commande, messages_perdus]

@@ -1,0 +1,11 @@
+# Configuration par défaut : l'entrepôt « moyen », configuration finale hybride RoboHive
+# (enchères groupées + réservations + négociation + énergie prédictive + postes humains).
+# Toutes les clés possibles et leurs valeurs par défaut : src/robohive/core/config.py
+layout: moyen
+start_hour: 6
+duration_hours: 16
+mode: hybrid
+slotting: abc_assoc
+allocation: { strategy: batch_auction }
+planning: { strategy: cooperative }
+energy: { policy: predictive }

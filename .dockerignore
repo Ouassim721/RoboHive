@@ -1,0 +1,6 @@
+.venv
+.git
+data
+**/node_modules
+rapports
+cours

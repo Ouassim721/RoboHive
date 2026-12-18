@@ -1,0 +1,31 @@
+# Hypothèses économiques et sociales. AUCUNE de ces valeurs n'est une statistique officielle :
+# ce sont des hypothèses de simulation, d'un ordre de grandeur plausible en Europe, à varier (±50 %).
+couts:
+  salaire_horaire_charge:   # euros par heure, charges comprises
+    preparateur: 18.0
+    operateur: 19.0
+    technicien: 27.0
+    qualite: 21.0
+    superviseur: 32.0
+  robot_horaire: 3.2        # amortissement + maintenance par robot et par heure d'exploitation
+  emballeuse_horaire: 9.0   # machine d'emballage automatique (mode robotisé uniquement)
+# Modèle d'emplois (§11.1). Les productivités viennent de la simulation (campagnes `modes` et `capacite`) ;
+# tout le reste est une hypothèse, que l'analyse de sensibilité fait varier de ±50 %.
+emplois:
+  reference_emplois: 100            # taille de l'entrepôt manuel de départ, en postes
+  part_fixe_reference: 0.08         # encadrement et administration
+  quais_pour_100_commandes_h: 1.6   # postes de quai et de transport pour 100 commandes par heure
+  robots_par_technicien: 12         # par équipe
+  robots_par_superviseur: 25
+  qualite_pour_100_commandes_h: 0.8
+  planification_et_donnees: 2       # postes de prévision, de dimensionnement et d'analyse, modes robotisés
+  part_capacite_utilisee: 1.0       # part de la capacité gagnée (mesurée) que de nouvelles commandes viennent remplir
+  penibilite:                       # indice de 0 (aucune) à 10, avis d'expert supposé
+    preparateur: 8
+    operateur: 4
+    technicien: 3
+    superviseur: 1
+    qualite: 2
+    quais: 6
+    planification: 1
+    encadrement: 1

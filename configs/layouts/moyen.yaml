@@ -1,0 +1,28 @@
+# Entrepôt de démonstration
+# Légende : voir src/robohive/warehouse/layout.py
+map: |
+  #########################################
+  #.......................................#
+  #.......................................#
+  #R..rr...aavaa^aavbb^bbvcc^cc....PoO...X#
+  #...r#...aavaa^aavbb^bbvcc^cc...........#
+  #........aavaa^aavbb^bbvcc^cc...........#
+  #........aavaa^aavbb^bbvcc^cc...........#
+  #........aavaa^aavbb^bbvcc^cc...........#
+  #R..rr...aavaa^aavbb^bbvcc^cc....PoO...X#
+  #...r#...aavaa^aavbb^bbvcc^cc...........#
+  #.......................................#
+  #.......................................#
+  #........ddvdd^ddvee^eevff^ff....PoO...X#
+  #R..rr...ddvdd^ddvee^eevff^ff...........#
+  #...r#...ddvdd^ddvee^eevff^ff...........#
+  #........ddvdd^ddvee^eevff^ff...........#
+  #........ddvdd^ddvee^eevff^ff...........#
+  #Q.......ddvdd^ddvee^eevff^ff....PoO...X#
+  #Q.......ddvdd^ddvee^eevff^ff...........#
+  #.......................................#
+  #.......................................#
+  #.......................................#
+  #M................................HHHHHH#
+  ##M....KKKKCCKKKKKKKKKKKKKCCKKK...HHHHHH#
+  #########################################

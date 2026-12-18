@@ -1,0 +1,11 @@
+# D3 : quand se recharger ?
+question: "Prévoir le pic garde-t-il assez de robots disponibles au bon moment ?"
+seeds: 8
+series: true
+scenarios: [pic_energie]
+variants:
+  "E0 seuil 20 %": { energy: { policy: threshold } }
+  "E1 opportuniste": { energy: { policy: opportunistic } }
+  "E2 prédictive": { energy: { policy: predictive } }
+  "E3 apprise (Q-Learning)": { energy: { policy: rl } }
+kpis: [taux_a_temps, delai_moyen_min, disponibilite_moy, disponibilite_min, attente_borne_min, cout_energie, robots_a_plat]

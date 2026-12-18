@@ -1,0 +1,10 @@
+# F19 : capacité maximale de chaque organisation, demande volontairement excessive.
+question: "Combien de commandes par heure chaque organisation peut-elle réellement traiter ?"
+seeds: 8
+scenarios: [manuel_vs_hybride_vs_robots]
+common: { orders: { multiplier: 3.0 }, trucks: { inbound_hours: [8.1, 8.6, 9.5, 10.5, 11.5, 12.5, 14.0, 15.5] } }
+variants:
+  "M1 manuel": { mode: manual, humans: { n_pickers: 12 } }
+  "M2 robotisé": { mode: robots }
+  "M3 hybride": { mode: hybrid }
+kpis: [commandes_par_heure, commandes_emballees, utilisation, ruptures]

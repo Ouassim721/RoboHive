@@ -1,0 +1,6 @@
+* text=auto
+# Modèles : lus octet par octet, une conversion des fins de ligne les rend illisibles.
+models/** -text
+# Fichiers copiés dans des conteneurs Linux.
+docker/** text eol=lf
+*.cmd text eol=crlf
