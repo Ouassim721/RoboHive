@@ -1,0 +1,19 @@
+{
+ "paniers": 28473,
+ "regles": 3294,
+ "lift_median": 2.46,
+ "rangements": {
+  "random": {
+   "cases_jusqu_a_l_emballage": 19.5,
+   "cases_entre_articles_d_un_panier": 12.67
+  },
+  "abc": {
+   "cases_jusqu_a_l_emballage": 17.92,
+   "cases_entre_articles_d_un_panier": 13.06
+  },
+  "abc_assoc": {
+   "cases_jusqu_a_l_emballage": 18.93,
+   "cases_entre_articles_d_un_panier": 11.23
+  }
+ }
+}
