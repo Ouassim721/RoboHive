@@ -19,7 +19,7 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 - [x] 5 — Prévision et énergie prédictive
 - [x] 6 — Apprentissage par renforcement
 - [x] 7 — Humains, modes, réception intelligente
-- [ ] 8 — Résilience
+- [x] 8 — Résilience
 - [ ] 9 — Évaluation et impact
 - [ ] 10 — Démo et finitions
 - [ ] Clôture
