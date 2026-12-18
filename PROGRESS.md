@@ -22,10 +22,13 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 - [x] 8 — Résilience
 - [x] 9 — Évaluation et impact
 - [x] 10 — Démo et finitions
-- [ ] Clôture
+- [x] Clôture
 
 ## Notes techniques utiles
 - Le moteur contient déjà, en avance, la logique des sprints 3, 4, 7 (modes) et 8 ; ces sprints les valident et les montrent.
 - SPADE : le serveur doit offrir TLS (le client refuse l'authentification en clair). SPADE court-circuite le serveur
   entre agents d'un même processus : `SpadeBus` passe donc par le client XMPP.
 - Les PDF de `cours/` sont ignorés par git : le dépôt a un `origin` GitHub et ces supports appartiennent à l'enseignant.
+- Projet clôturé le 18 décembre 2026. Bilan et actions restantes : `BILAN_FINAL.md`. Non faits : COULD (3D, CBS,
+  stigmergie), prévision par catégorie, construction de l'image Docker complète (disque trop plein).
+- `.gitattributes` est indispensable : sans lui, un clone sous Windows rend `models/forecast_gbm.txt` illisible.
