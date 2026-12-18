@@ -1,0 +1,141 @@
+"""Captures d'écran de l'interface réelle, pour les rapports et le README.
+
+Le script démarre le serveur sur un port libre, pilote la page comme le ferait une personne, puis vérifie
+qu'aucune erreur n'apparaît dans la console du navigateur. Il utilise Chrome, déjà installé.
+
+Usage : python tools/capture.py [nom ...]      (sans nom : toutes les captures)
+"""
+
+from __future__ import annotations
+
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from collections.abc import Callable
+from pathlib import Path
+
+from playwright.sync_api import Page, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "images"
+
+
+def free_port() -> int:
+    """Port libre, pour ne pas gêner une démo déjà lancée."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def order(page: Page, **command) -> None:
+    """Envoie un ordre au serveur."""
+    answer = page.request.post("/api/command", data=command)
+    assert answer.ok, answer.text()
+
+
+def play(page: Page, scenario: str, hour: float, seconds: float = 3, **options) -> None:
+    """Ouvre un scénario à une heure donnée et le laisse vivre quelques secondes."""
+    order(page, type="start", scenario=scenario, skip_to=hour, **options)
+    order(page, type="time", speed=1, paused=False)
+    page.wait_for_timeout(int(seconds * 1000))
+
+
+def overview(page: Page) -> None:
+    """Vue générale d'une matinée normale."""
+    play(page, "journee_type", 10.0)
+
+
+def robot_sheet(page: Page) -> None:
+    """Fiche BDI d'un robot."""
+    play(page, "journee_type", 11.0)
+    page.get_by_role("tab", name="Robot").click()
+    page.locator(".chips button").nth(3).click()
+    page.wait_for_timeout(1200)
+
+
+def narration(page: Page) -> None:
+    """Mode narration : toutes les intentions à l'écran."""
+    play(page, "journee_type", 9.5, 1)
+    page.get_by_role("button", name="Narration").click()
+    page.wait_for_timeout(2500)
+
+
+def split(page: Page) -> None:
+    """Écran partagé : référence contre RoboHive."""
+    play(page, "journee_type", 12.0, view="split")
+
+
+def challenge(page: Page) -> None:
+    """Défiez l'IA."""
+    play(page, "defiez_ia", 10.4, view="challenge")
+
+
+def messages(page: Page) -> None:
+    """Inspecteur de messages FIPA-ACL et bulles d'enchères."""
+    play(page, "journee_type", 10.5, allocation="cnp")
+    page.get_by_role("tab", name="Messages").click()
+    page.wait_for_timeout(1500)
+
+
+def controls(page: Page) -> None:
+    """Panneau de réglages."""
+    play(page, "journee_type", 9.2, 1)
+    page.get_by_role("tab", name="Réglages").click()
+    page.wait_for_timeout(500)
+
+
+def charts(page: Page) -> None:
+    """Courbes de la journée."""
+    play(page, "pic_energie", 14.0, 1.5)
+    page.get_by_role("tab", name="Courbes").click()
+    page.wait_for_timeout(1000)
+
+
+def reception(page: Page) -> None:
+    """Reconnaissance des articles à la réception."""
+    play(page, "arrivee_massive", 9.0, 1.5)
+    page.get_by_role("tab", name="Réception").click()
+    page.wait_for_timeout(1000)
+
+
+SHOTS: dict[str, Callable[[Page], None]] = {
+    f.__name__: f for f in (overview, robot_sheet, narration, split, challenge, messages, controls, charts, reception)}
+
+
+def main() -> None:
+    """Démarre le serveur, prend les captures demandées, arrête le serveur."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    port = free_port()
+    server = subprocess.Popen([sys.executable, "-m", "robohive.api.server", "--port", str(port), "--no-browser"])
+    errors: list[str] = []
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.25)
+        with sync_playwright() as tools:
+            browser = tools.chromium.launch(channel="chrome")
+            context = browser.new_context(base_url=f"http://127.0.0.1:{port}", viewport={"width": 1600, "height": 900},
+                                          locale="fr-FR")
+            page = context.new_page()
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            for name in sys.argv[1:] or SHOTS:
+                page.goto("/")
+                page.locator(".map-canvas canvas").first.wait_for()
+                SHOTS[name](page)
+                page.screenshot(path=OUT / f"{name}.png")
+                print("capture :", name, flush=True)
+            browser.close()
+    finally:
+        server.terminate()
+    if errors:
+        sys.exit("Erreurs dans la console du navigateur :\n" + "\n".join(dict.fromkeys(errors)))
+
+
+if __name__ == "__main__":
+    main()
