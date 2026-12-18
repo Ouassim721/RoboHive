@@ -14,6 +14,11 @@ def test_robot_may_move_away_from_a_human():
     assert target == (4, 5)
 
 
+def test_robot_stays_still_while_someone_walks_past_it():
+    """Personne sur la même case (5 m de large) : aucun démarrage, même pour s'éloigner."""
+    assert SafetyLayer(1, 3).filter_humans((5, 5), (6, 5), [(5, 5)], 0) == ((5, 5), "stop")
+
+
 def test_robot_slows_down_in_the_halo():
     layer = SafetyLayer(1, 3)
     moves = [layer.filter_humans((5, 5), (6, 5), [(9, 5)], tick)[0] for tick in range(4)]
@@ -53,9 +58,9 @@ def test_no_robot_enters_the_stop_zone_of_a_walking_human(make_engine):
         engine.step()
         humans = [h.pos for h in engine.humans if h.walking]
         for robot in engine.robots.values():
-            assert robot.pos not in humans
             if robot.pos != before[robot.name]:
                 for human in humans:
+                    assert before[robot.name] != human  # personne qui longe le robot : il ne démarre pas
                     near = chebyshev(robot.pos, human)
                     assert near > 1 or near > chebyshev(before[robot.name], human)
     assert engine.metrics.counters["arrets_securite"] > 0

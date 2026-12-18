@@ -72,3 +72,16 @@ def test_fleet_can_change_live(make_engine):
     assert robot.name in engine.robots and engine.remove_robot("R01")
     engine.run(0.5)
     assert engine.inventory.check_integrity() == 0 and "R01" not in engine.robots
+
+
+def test_technician_gets_through_a_queue_of_robots(make_engine):
+    """Une file de robots arrêtés dans une allée n'empêche pas le technicien de réparer celui qui la bloque."""
+    for strategy, loss, seed in (("hungarian", 0.0, 3), ("batch_auction", 0.3, 1)):
+        engine = make_engine("panne_robot", {"allocation": {"strategy": strategy}, "network": {"loss": loss},
+                                             "seed": seed})
+        waiting: dict[str, int] = {}
+        while not engine.finished:
+            engine.step()
+            for robot in engine.robots.values():
+                waiting[robot.name] = waiting.get(robot.name, 0) + 1 if robot.broken else 0
+                assert waiting[robot.name] < engine.clock.ticks(45), f"{robot.name} jamais réparé"

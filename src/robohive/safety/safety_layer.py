@@ -32,7 +32,8 @@ class SafetyLayer:
     def filter_humans(self, position: Cell, target: Cell, humans: Iterable[Cell], tick: int) -> tuple[Cell, str]:
         """Case réellement autorisée et motif (`""`, `"stop"` ou `"slow"`).
 
-        S'éloigner d'un humain reste toujours permis : un robot figé contre une personne serait un piège.
+        S'éloigner d'un humain voisin reste permis : un robot figé contre une personne serait un piège. Mais
+        tant qu'une personne longe le robot (même case), il ne démarre sous aucun prétexte.
         """
         if self.emergency_stop:
             return position, "stop"
@@ -41,7 +42,7 @@ class SafetyLayer:
         slow = False
         for human in humans:
             after, before = chebyshev(target, human), chebyshev(position, human)
-            if after <= self.halo_stop and after <= before:
+            if before == 0 or (after <= self.halo_stop and after <= before):
                 return position, "stop"
             slow = slow or after <= self.halo_slow
         return (position, "slow") if slow and tick % 2 else (target, "slow" if slow else "")
