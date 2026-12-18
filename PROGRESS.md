@@ -14,7 +14,7 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 - [x] 0 — Fondations
 - [x] 1 — Entrepôt et robots
 - [x] 2 — Visualisation v1
-- [ ] 3 — Chemins coopératifs et sécurité
+- [x] 3 — Chemins coopératifs et sécurité
 - [ ] 4 — SMA et communication
 - [ ] 5 — Prévision et énergie prédictive
 - [ ] 6 — Apprentissage par renforcement
