@@ -10,7 +10,8 @@ import { state, update } from "../store";
 import type { Cell, Human, Robot, World } from "../types";
 
 const S = 32; // taille d'une case, en unités du plan
-const MARGIN = 4.6; // cases ajoutées à gauche et à droite pour dessiner les camions
+const MARGIN = 4.6;
+type Box = [number, number, number, number]; // cases ajoutées à gauche et à droite pour dessiner les camions
 const FONT = "system-ui, 'Segoe UI', sans-serif";
 const MAX_BUBBLES = 9;
 
@@ -182,6 +183,7 @@ export class WarehouseView {
   // Étiquettes et bulles réutilisées d'une image à l'autre : créer un texte coûte cher.
   private cache = new Map<string, Container>();
   private used = new Set<string>();
+  private named: Box[] = [];
   private built = "";
   private hovered: string | null = null;
   private scale = 1;
@@ -320,6 +322,7 @@ export class WarehouseView {
   private buildZones(rows: string[]): void {
     const g = new Graphics();
     this.floor.addChild(g);
+    this.named = [];
     for (const zone of Object.values(ZONES)) {
       const cells: Cell[] = [];
       rows.forEach((row, y) => [...row].forEach((s, x) => zone.symbols.includes(s) && cells.push([x, y])));
@@ -341,7 +344,7 @@ export class WarehouseView {
       text.position.set(alignRight ? maxX : alignLeft ? minX : (minX + maxX) / 2, top * S - 4);
       if (zone.symbols === "K") text.position.set(minX + S * 1.5, top * S - 4);
       if (zone.symbols === "C") text.position.set((Math.min(...xs) + 1) * S, top * S - 4);
-      this.floor.addChild(text);
+      this.place(text);
     }
   }
 
@@ -361,7 +364,7 @@ export class WarehouseView {
       const text = label(name, 17, 0xc3cedd);
       text.anchor.set(0.5, 1);
       text.position.set(((left + right) / 2) * S, top * S - 4);
-      this.floor.addChild(text);
+      this.place(text);
     }
   }
 
@@ -516,9 +519,13 @@ export class WarehouseView {
       body(edge, center(y), -1, 0x9887ef, 1);
       this.truckText(`in${i}`, `${truck.name}\n${truck.left}/${truck.total} palettes`, edge - S * 1.7, center(y));
     });
-    docks("X").forEach(([x, y], i) => {
+    const last = Math.max(...docks("X").map(([x]) => x));
+    docks("X").forEach(([x, y], i, all) => {
       const truck = world.fast.trucks.out[i];
       if (!truck) return;
+      // Deux quais côte à côte : leurs camions sont dessinés l'un sous l'autre, contre le mur.
+      const rank = all.slice(0, i).filter((c) => c[1] === y).length;
+      [x, y] = [all.filter((c) => c[1] === y).length > 1 ? last : x, y + rank * 1.6];
       const edge = (x + 1) * S + S * 0.3;
       const urgent = truck.leaves_in <= 10;
       body(edge, center(y), 1, urgent ? 0xf08030 : 0x00a888, truck.present ? 1 : 0.25);
@@ -619,6 +626,18 @@ export class WarehouseView {
       this.cache.delete(key);
     }
     this.used.clear();
+  }
+
+  /** Pose un nom de zone. Sur un petit plan, un nom qui en recouvrirait un autre est omis. */
+  private place(text: Text): void {
+    const x0 = text.position.x - text.anchor.x * text.width;
+    const box: Box = [x0, text.position.y - text.height, x0 + text.width, text.position.y];
+    if (this.named.some(([a, b, c, d]) => box[0] < c && box[2] > a && box[1] < d && box[3] > b)) {
+      text.destroy();
+      return;
+    }
+    this.named.push(box);
+    this.floor.addChild(text);
   }
 
   private tag(text: string, x: number, y: number, color: number, dark = false): void {

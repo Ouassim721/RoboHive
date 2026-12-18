@@ -21,7 +21,7 @@ const available = (w: World): number => {
 const TILES: Tile[] = [
   { label: "Commandes emballées", hint: "Depuis le début de la simulation", value: (w) => w.slow.kpi.emballees, show: (v) => fr(v), better: "high" },
   { label: "Parties à temps", hint: "Part des commandes échues parties avec leur camion", value: (w) => w.slow.kpi.a_temps * 100, show: (v) => `${fr(v)} %`, better: "high" },
-  { label: "Délai moyen", hint: "De la réception au chargement", value: (w) => w.slow.kpi.delai_min, show: (v) => `${fr(v)} min`, better: "low" },
+  { label: "Délai moyen", hint: "De la réception au chargement", value: (w) => (w.slow.kpi.delai_min > 0 ? w.slow.kpi.delai_min : NaN), show: (v) => (Number.isNaN(v) ? "–" : `${fr(v)} min`), better: "low" },
   { label: "Débit", hint: "Commandes emballées sur la dernière heure", value: (w) => w.slow.kpi.debit_heure, show: (v) => `${fr(v)} /h`, better: "high" },
   { label: "Missions en attente", hint: "Tâches que personne n'a encore prises", value: (w) => w.slow.open_count, show: (v) => fr(v), better: "low" },
   { label: "Flotte disponible", hint: "Robots en état de marche et hors recharge", value: (w) => available(w) * 100, show: (v) => `${fr(v)} %`, better: "high" },
@@ -37,7 +37,7 @@ export function KpiStrip() {
     <section className="kpis" aria-label="Indicateurs">
       {TILES.map((tile) => {
         const values = worlds.map(tile.value);
-        const best = tile.better && double && values[0] !== values[1] ? (values[0] > values[1] === (tile.better === "high") ? 0 : 1) : -1;
+        const best = tile.better && double && !values.some(Number.isNaN) && values[0] !== values[1] ? (values[0] > values[1] === (tile.better === "high") ? 0 : 1) : -1;
         return (
           <div className="kpi" key={tile.label} title={tile.hint}>
             <span>{tile.label}</span>

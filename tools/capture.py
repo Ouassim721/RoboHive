@@ -100,8 +100,38 @@ def reception(page: Page) -> None:
     page.wait_for_timeout(1000)
 
 
+def trap(page: Page) -> None:
+    """Piège à robots : interblocages à gauche, réservations à droite."""
+    play(page, "interblocage", 10.5, view="split")
+
+
+def negotiation(page: Page) -> None:
+    """Deux robots négocient un passage (P2, sans réservations)."""
+    play(page, "interblocage", 9.6, 0.5, planning="negotiation")
+    order(page, type="time", speed=0.5)
+    page.get_by_label("Bulles d'intention").check()
+    for _ in range(60):  # on attend une vraie négociation, sans la provoquer
+        world = page.request.get("/api/state").json()["worlds"][0]["fast"]
+        if any(world["tick"] - n["tick"] <= 1 for n in world["negotiations"]):
+            break
+        page.wait_for_timeout(250)
+    order(page, type="time", paused=True)
+    page.wait_for_timeout(500)
+
+
+def central_crash(page: Page) -> None:
+    """Serveur central coupé : les robots élisent un remplaçant."""
+    play(page, "panne_serveur_central", 11.15, allocation="cnp")
+
+
+def breakdown(page: Page) -> None:
+    """Robot en panne dans une allée, technicien en route."""
+    play(page, "panne_robot", 10.06, 2)
+
+
 SHOTS: dict[str, Callable[[Page], None]] = {
-    f.__name__: f for f in (overview, robot_sheet, narration, split, challenge, messages, controls, charts, reception)}
+    f.__name__: f for f in (overview, robot_sheet, narration, split, challenge, messages, controls, charts, reception,
+                              trap, negotiation, central_crash, breakdown)}
 
 
 def main() -> None:
