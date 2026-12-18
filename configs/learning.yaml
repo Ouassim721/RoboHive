@@ -1,0 +1,46 @@
+# Apprentissage par renforcement de la recharge (§7). Toutes ces valeurs sont des hypothèses de modélisation.
+mdp:
+  step_minutes: 10                          # une décision toutes les dix minutes simulées
+  gamma: 0.97                               # horizon utile d'environ 5 h : de quoi voir venir un pic (TP : 0.9)
+  gammas_compared: [0.5, 0.9, 0.97, 0.99]
+  work_drain: 3.0                           # % de batterie consommés par décision en travaillant
+  wait_drain: 0.4
+  charge_gain: [25, 25, 25, 25, 25, 25, 25, 20, 13, 6]   # % gagnés par décision, selon la tranche de batterie
+  queue_wait: [0.0, 0.5, 0.85]              # probabilité de seulement attendre à la borne, selon la file
+  demand_transition:                        # faible, normale, pic annoncé, pic en cours
+    - [0.90, 0.10, 0.00, 0.00]
+    - [0.05, 0.89, 0.06, 0.00]
+    - [0.00, 0.00, 0.92, 0.08]
+    - [0.00, 0.15, 0.00, 0.85]
+  tariff_transition: [[0.989, 0.011], [0.019, 0.981]]    # heures pleines (15 h), heures creuses (9 h)
+  queue_transition: [[0.75, 0.20, 0.05], [0.40, 0.40, 0.20], [0.15, 0.45, 0.40]]
+  served_value: [0.4, 1.0, 1.0, 2.5]        # valeur du travail rendu selon la demande
+  unavailable_in_peak: -1.0                 # charger ou attendre pendant un pic
+  electricity: [-0.25, -0.15]               # heures pleines, heures creuses
+  flat_battery: -30.0                       # robot immobilisé, technicien mobilisé
+  rescue_soc: 30.0                          # niveau rendu par la batterie d'appoint
+q_learning:
+  alpha_floor: 0.005                        # alpha = max(plancher, 1 / (1 + visites / alpha_visits))
+  alpha_visits: 100
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  episodes: 5000                            # une journée de 144 décisions par épisode
+  decay_share: 0.7                          # part des épisodes pendant laquelle epsilon décroît
+simulation:
+  rounds: 6                                 # tours d'apprentissage dans l'entrepôt complet
+  days_per_round: 8                         # journées simulées en parallèle à chaque tour (Ray)
+  alpha: 0.05
+  scenarios: [journee_type, pic_energie, black_friday]
+  epsilon_start: 0.15                       # départ de la Q-table du MDP : on explore peu
+  epsilon_end: 0.03
+dqn:
+  steps: 40000
+  batch: 64
+  learning_rate: 0.001
+  buffer: 20000
+  target_update: 500
+  hidden: 64
+federated:
+  robots: 12
+  rounds: 40
+  episodes_per_round: 2

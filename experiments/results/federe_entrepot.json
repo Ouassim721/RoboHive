@@ -1,0 +1,32 @@
+[
+ {
+  "tour": 1,
+  "epsilon": 0.15,
+  "recompense_par_decision": 0.8791625358600899
+ },
+ {
+  "tour": 2,
+  "epsilon": 0.13,
+  "recompense_par_decision": 0.8970158905025929
+ },
+ {
+  "tour": 3,
+  "epsilon": 0.11,
+  "recompense_par_decision": 0.9065374875868912
+ },
+ {
+  "tour": 4,
+  "epsilon": 0.09,
+  "recompense_par_decision": 0.85892395419563
+ },
+ {
+  "tour": 5,
+  "epsilon": 0.07,
+  "recompense_par_decision": 0.9220316741145315
+ },
+ {
+  "tour": 6,
+  "epsilon": 0.05,
+  "recompense_par_decision": 0.8456420249227619
+ }
+]

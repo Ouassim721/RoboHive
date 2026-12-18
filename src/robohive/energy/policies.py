@@ -33,6 +33,7 @@ class EnergyContext:
     charging: int            # robots en charge, en attente ou en route vers une borne
     queue: int               # attente à la station la plus proche
     open_tasks: int
+    robot: str = ""          # nom du robot qui décide (utile aux politiques individuelles)
 
 
 @dataclass
@@ -139,12 +140,12 @@ class RLPolicy(EnergyPolicy):
         from robohive.learning.rl.store import load_q_table
 
         self.actions, self.state_index = ACTIONS, state_index
-        self.q = q_table if q_table is not None else load_q_table()
+        self.q = q_table if q_table is not None else load_q_table(config.q_table)
 
     def best_action(self, soc: float, ctx: EnergyContext) -> str:
         """Action de plus grande valeur Q dans l'état courant."""
-        return self.actions[int(np.argmax(self.q[self.state_index(soc, ctx.demand_peak, ctx.offpeak_price,
-                                                                  ctx.queue)]))]
+        return self.actions[int(np.argmax(self.q[self.state_index(soc, ctx.demand_now, ctx.demand_peak,
+                                                                  ctx.offpeak_price, ctx.queue)]))]
 
     def decide(self, soc: float, ctx: EnergyContext) -> EnergyDecision:
         if soc <= 12:  # garde-fou de sécurité, commun à toutes les politiques intelligentes

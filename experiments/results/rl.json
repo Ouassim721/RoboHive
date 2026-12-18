@@ -1,0 +1,81 @@
+{
+ "seuil_20": {
+  "recompense": 101.321,
+  "recompense_ecart": 11.382,
+  "a_plat_par_jour": 0.0,
+  "au_travail_pendant_pic": 0.777
+ },
+ "programmation_dynamique": {
+  "0.5": {
+   "recompense": 111.963,
+   "recompense_ecart": 9.499,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.827,
+   "iterations_valeur": 28,
+   "iterations_politique": 3,
+   "politiques_identiques": true
+  },
+  "0.9": {
+   "recompense": 114.57,
+   "recompense_ecart": 9.897,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.846,
+   "iterations_valeur": 175,
+   "iterations_politique": 6,
+   "politiques_identiques": true
+  },
+  "0.97": {
+   "recompense": 119.553,
+   "recompense_ecart": 10.681,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.9,
+   "iterations_valeur": 605,
+   "iterations_politique": 6,
+   "politiques_identiques": true
+  },
+  "0.99": {
+   "recompense": 122.827,
+   "recompense_ecart": 10.542,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.937,
+   "iterations_valeur": 1832,
+   "iterations_politique": 6,
+   "politiques_identiques": true
+  }
+ },
+ "q_learning": [
+  {
+   "recompense": 121.182,
+   "recompense_ecart": 10.116,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.925
+  },
+  {
+   "recompense": 119.66,
+   "recompense_ecart": 10.336,
+   "a_plat_par_jour": 0.025,
+   "au_travail_pendant_pic": 0.911
+  },
+  {
+   "recompense": 117.185,
+   "recompense_ecart": 10.064,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.891
+  }
+ ],
+ "dqn": [
+  {
+   "recompense": 117.625,
+   "recompense_ecart": 8.988,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.913
+  },
+  {
+   "recompense": 110.84,
+   "recompense_ecart": 9.215,
+   "a_plat_par_jour": 0.0,
+   "au_travail_pendant_pic": 0.93
+  }
+ ],
+ "accord_ql_pd": 0.775
+}
