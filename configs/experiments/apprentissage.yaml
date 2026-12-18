@@ -1,0 +1,9 @@
+# D4 : les politiques apprises, dans l'entrepôt complet.
+question: "Une politique de recharge apprise tient-elle dans le système complet ?"
+seeds: 8
+scenarios: [pic_energie, journee_type]
+variants:
+  "Programmation dynamique": { energy: { policy: rl, q_table: programmation_dynamique } }
+  "Q-Learning": { energy: { policy: rl, q_table: q_learning } }
+  "Fédéré, dans l'entrepôt": { energy: { policy: rl, q_table: federe } }
+kpis: [taux_a_temps, delai_moyen_min, disponibilite_moy, disponibilite_min, attente_borne_min, cout_energie, robots_a_plat]

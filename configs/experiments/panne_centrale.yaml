@@ -1,0 +1,10 @@
+# D5 : on coupe le serveur central pendant deux heures.
+question: "Qui continue à travailler quand le serveur central tombe ?"
+seeds: 6
+series: true
+scenarios: [panne_serveur_central]
+variants:
+  "Centralisé (hongrois)": { allocation: { strategy: hungarian } }
+  "Contract Net": { allocation: { strategy: cnp } }
+  "Enchères groupées": { allocation: { strategy: batch_auction } }
+kpis: [commandes_emballees, taux_a_temps, delai_moyen_min, elections, reallocations]

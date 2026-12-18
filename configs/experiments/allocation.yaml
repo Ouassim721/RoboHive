@@ -1,0 +1,12 @@
+# D1 et D8 : qui fait quoi ? Même entrepôt, mêmes commandes, même planification et même énergie.
+question: "La négociation est-elle plus efficace qu'une affectation naïve, et proche de l'optimum centralisé ?"
+seeds: 8
+scenarios: [journee_type]
+variants:
+  "A0 FIFO": { allocation: { strategy: fifo } }
+  "A1 plus proche": { allocation: { strategy: nearest } }
+  "A5 dispatcher humain": { allocation: { strategy: human_dispatcher } }
+  "A2 hongrois centralisé": { allocation: { strategy: hungarian } }
+  "A3 Contract Net": { allocation: { strategy: cnp } }
+  "A4 enchères groupées": { allocation: { strategy: batch_auction } }
+kpis: [commandes_emballees, taux_a_temps, delai_moyen_min, delai_p95_min, distance_par_commande_m, messages_par_commande]

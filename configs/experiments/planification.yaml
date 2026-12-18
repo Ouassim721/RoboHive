@@ -1,0 +1,9 @@
+# D2 : comment circuler ?
+question: "Les réservations éliminent-elles collisions et interblocages ?"
+seeds: 8
+scenarios: [journee_type, interblocage]
+variants:
+  "P0 réactif": { planning: { strategy: reactive } }
+  "P2 négociation": { planning: { strategy: negotiation } }
+  "P1 réservations": { planning: { strategy: cooperative } }
+kpis: [commandes_emballees, taux_a_temps, collisions, quasi_collisions, interblocages, negociations]

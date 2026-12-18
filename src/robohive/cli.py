@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,7 @@ def spade_demo(args: argparse.Namespace) -> None:
 
 def main() -> None:
     """Point d'entrée."""
+    sys.stdout.reconfigure(encoding="utf-8")  # accents corrects dans la console Windows
     parser = argparse.ArgumentParser(prog="robohive")
     commands = parser.add_subparsers(dest="command", required=True)
     runner = commands.add_parser("run", help="simule un scénario")
