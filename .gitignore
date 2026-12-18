@@ -1,0 +1,20 @@
+# Environnements et dépendances
+.venv/
+node_modules/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# Données téléchargées (régénérables par `make data`)
+data/raw/
+data/processed/
+# Secrets et fichiers locaux
+.env
+*.log
+.claude/
+# Produits de construction
+frontend/dist/
+build/
+# Supports de l'enseignant : présents sur le disque, mais pas à nous de les publier sur GitHub
+cours/*.pdf

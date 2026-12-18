@@ -1,0 +1,17 @@
+# Infrastructure optionnelle : seul le transport SPADE en a besoin.
+#   docker compose -f docker/docker-compose.yml up -d xmpp        (serveur XMPP seul)
+#   docker compose -f docker/docker-compose.yml --profile app up  (tout en conteneurs)
+name: robohive
+services:
+  xmpp:
+    image: prosodyim/prosody:13.0
+    container_name: robohive-xmpp
+    ports: ["127.0.0.1:5222:5222"]
+    volumes: ["./xmpp/prosody.cfg.lua:/etc/prosody/prosody.cfg.lua:ro"]
+  app:
+    profiles: ["app"]
+    build: { context: .., dockerfile: docker/Dockerfile }
+    container_name: robohive-app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [xmpp]
+    environment: { ROBOHIVE_XMPP_HOST: xmpp }
