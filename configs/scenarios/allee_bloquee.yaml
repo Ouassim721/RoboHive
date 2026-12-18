@@ -1,0 +1,6 @@
+description: "Un produit renversé bloque une allée : les robots replanifient"
+start_hour: 9
+duration_hours: 5
+events:
+  - { hour: 10, type: aisle_blocked, target: "F-04" }
+  - { hour: 11.5, type: aisle_blocked, target: "J-10" }

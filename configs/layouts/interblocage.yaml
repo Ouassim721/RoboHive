@@ -1,0 +1,13 @@
+# Deux zones reliées par un couloir d'une case : piège à robots
+# Légende : voir src/robohive/warehouse/layout.py
+map: |
+  #####################
+  #.KK...#######..XX..#
+  #......#######......#
+  #.aa.............bb.#
+  #.aa...#######...bb.#
+  #.aa...#######...bb.#
+  #R.....#######.....P#
+  #r.....#######....Oo#
+  ##CCQM.#######.KKK..#
+  #####################

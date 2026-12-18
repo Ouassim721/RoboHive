@@ -1,0 +1,6 @@
+description: "Un robot chargé tombe en panne dans une allée centrale"
+start_hour: 9
+duration_hours: 5
+events:
+  - { hour: 10, type: robot_breakdown }
+  - { hour: 11.5, type: robot_breakdown }

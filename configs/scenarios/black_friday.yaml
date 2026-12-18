@@ -1,0 +1,6 @@
+description: "Black Friday : pic de commandes x5 l'après-midi, réceptions supplémentaires"
+weekday: 4
+orders:
+  rate_per_hour: 20
+  peaks: [{ hour: 14, duration: 1.5, factor: 5.0 }]
+trucks: { inbound_hours: [6.1, 7.0, 8.5, 10.5, 12.0, 16.0] }

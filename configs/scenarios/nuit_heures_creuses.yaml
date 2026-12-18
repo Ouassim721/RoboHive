@@ -1,0 +1,6 @@
+description: "Nuit calme, électricité bon marché : recharge intelligente avant le matin"
+start_hour: 22
+duration_hours: 8
+fleet: { initial_soc: [25, 55] }
+orders: { rate_per_hour: 26 }
+trucks: { inbound_hours: [23.0, 26.0] }

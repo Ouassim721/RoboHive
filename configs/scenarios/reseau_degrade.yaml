@@ -1,0 +1,4 @@
+description: "30 % des messages sont perdus toute la journée"
+start_hour: 9
+duration_hours: 6
+network: { loss: 0.3 }

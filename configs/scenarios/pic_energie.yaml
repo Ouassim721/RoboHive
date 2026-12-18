@@ -1,0 +1,8 @@
+description: "Pic de commandes juste après une longue période de travail : la flotte sera-t-elle chargée ?"
+start_hour: 8
+duration_hours: 9
+orders:
+  rate_per_hour: 23
+  peaks: [{ hour: 13.5, duration: 1.5, factor: 2.6 }]
+fleet: { initial_soc: [58, 72] }
+trucks: { inbound_hours: [8.2, 10.0, 12.0] }

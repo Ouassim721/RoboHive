@@ -1,0 +1,11 @@
+# Hypothèses économiques et sociales. AUCUNE de ces valeurs n'est une statistique officielle :
+# ce sont des hypothèses de simulation, d'un ordre de grandeur plausible en Europe, à varier (±50 %).
+couts:
+  salaire_horaire_charge:   # euros par heure, charges comprises
+    preparateur: 18.0
+    operateur: 19.0
+    technicien: 27.0
+    qualite: 21.0
+    superviseur: 32.0
+  robot_horaire: 3.2        # amortissement + maintenance par robot et par heure d'exploitation
+  emballeuse_horaire: 9.0   # machine d'emballage automatique (mode robotisé uniquement)

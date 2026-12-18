@@ -1,0 +1,4 @@
+description: "Le serveur central tombe en panne pendant deux heures"
+start_hour: 9
+duration_hours: 7
+events: [{ hour: 11, type: central_down, duration_hours: 2 }]

@@ -1,0 +1,5 @@
+description: "Un dispatcher humain réel affronte le Contract Net sur le même flux de commandes"
+start_hour: 10
+duration_hours: 3
+fleet: { n_robots: 8 }
+orders: { rate_per_hour: 18 }
