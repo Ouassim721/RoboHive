@@ -34,13 +34,13 @@ Scénario `journee_type`, moyenne de 2 graines, configuration de base (P0, E0) :
 | Indicateur | FIFO (A0) | Plus proche (A1) |
 | --- | --- | --- |
 | Commandes reçues | 354,5 | 354,5 |
-| Commandes emballées | 133 | 217 |
-| Commandes parties à temps | 5,3 % | 10,4 % |
-| Interblocages | 175,5 | 205 |
+| Commandes emballées | 192 | 236 |
+| Commandes parties à temps | 11,6 % | 15,3 % |
+| Interblocages | 171,5 | 206,5 |
 | Collisions | 0 | 0 |
 | Écart de stock | 0 | 0 |
 
-Deux graines ne suffisent pas pour conclure finement ; les campagnes du Sprint 9 en utilisent davantage.
+Ces valeurs ont été remesurées au Sprint 2, après correction d'un défaut : un camion entrant pouvait être mis à quai deux fois et ses palettes comptées en double. Deux graines ne suffisent pas pour conclure finement ; les campagnes du Sprint 9 en utilisent davantage.
 
 # 7. Problèmes rencontrés et solutions
 - **Demande trop forte** : elle dépassait la capacité de toutes les stratégies (ADR 005).

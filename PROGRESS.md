@@ -13,7 +13,7 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 ## Sprints
 - [x] 0 — Fondations
 - [x] 1 — Entrepôt et robots
-- [ ] 2 — Visualisation v1
+- [x] 2 — Visualisation v1
 - [ ] 3 — Chemins coopératifs et sécurité
 - [ ] 4 — SMA et communication
 - [ ] 5 — Prévision et énergie prédictive
