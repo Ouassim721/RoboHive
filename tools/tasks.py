@@ -75,7 +75,18 @@ def experiments() -> None:
     """Relance toutes les campagnes puis régénère toutes les figures."""
     sh(PY, "-m", "robohive.experiments.campaigns", "all")
     sh(PY, "-m", "robohive.experiments.fleet_sizing_tune")
+    sh(PY, "-m", "robohive.experiments.benchmark")
     sh(PY, "-m", "robohive.experiments.plots")
+
+
+def notebooks() -> None:
+    """Régénère et exécute les notebooks."""
+    sh(PY, "tools/make_notebooks.py")
+
+
+def capture() -> None:
+    """Refait les captures d'écran de l'interface (Chrome requis)."""
+    sh(PY, "tools/capture.py")
 
 
 def report() -> None:
@@ -96,9 +107,10 @@ def clean() -> None:
 
 
 TARGETS = {f.__name__: f for f in (setup, data, train, test, lint, run, demo, experiments, report,
-                                   frontend, spade, clean)}
+                                   frontend, notebooks, capture, spade, clean)}
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 2 or sys.argv[1] not in TARGETS:
         print("Cibles disponibles :")
         for name, func in TARGETS.items():

@@ -129,9 +129,38 @@ def breakdown(page: Page) -> None:
     play(page, "panne_robot", 10.06, 2)
 
 
+def peak(page: Page) -> None:
+    """Pic d'énergie : la référence a vidé sa flotte, RoboHive l'a préchargée."""
+    play(page, "pic_energie", 12.3, 1, view="split")
+
+
+def results(page: Page) -> None:
+    """Onglet Résultats."""
+    play(page, "journee_type", 10.0, 1)
+    page.get_by_role("tab", name="Résultats").click()
+    page.wait_for_timeout(1500)
+
+
+def jobs(page: Page) -> None:
+    """Panneau Emplois."""
+    results(page)
+    page.locator(".jobs").scroll_into_view_if_needed()
+    page.locator(".jobs h4").scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+
+
+def staffing(page: Page) -> None:
+    """Équipe à prévoir, d'après la prévision."""
+    play(page, "black_friday", 12.0, 1)
+    page.get_by_role("tab", name="Courbes").click()
+    page.get_by_text("Équipe à prévoir").scroll_into_view_if_needed()
+    page.wait_for_timeout(600)
+
+
 SHOTS: dict[str, Callable[[Page], None]] = {
     f.__name__: f for f in (overview, robot_sheet, narration, split, challenge, messages, controls, charts, reception,
-                              trap, negotiation, central_crash, breakdown)}
+                              trap, negotiation, central_crash, breakdown, peak,
+                              results, jobs, staffing)}
 
 
 def main() -> None:

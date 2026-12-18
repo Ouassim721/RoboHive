@@ -14,6 +14,8 @@ COPY src ./src
 RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -e .
 COPY configs ./configs
 COPY models ./models
+COPY experiments/results ./experiments/results
+COPY experiments/replays ./experiments/replays
 COPY --from=front /f/dist ./frontend/dist
 EXPOSE 8000
 CMD ["python", "-m", "robohive.api.server", "--host", "0.0.0.0", "--no-browser"]

@@ -21,7 +21,7 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 - [x] 7 — Humains, modes, réception intelligente
 - [x] 8 — Résilience
 - [x] 9 — Évaluation et impact
-- [ ] 10 — Démo et finitions
+- [x] 10 — Démo et finitions
 - [ ] Clôture
 
 ## Notes techniques utiles
