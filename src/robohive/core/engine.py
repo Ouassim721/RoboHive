@@ -110,6 +110,7 @@ class WarehouseEngine(mesa.Model):
         self.supervisor = FleetSupervisorAgent(self)
         self.dock_manager = DockManagerAgent(self)
         spots = layout.cells["C"]
+        spots = spots[:self.config.fleet.n_chargers]
         self.stations = [ChargingStationAgent(self, i // 2 + 1, spots[i:i + 2]) for i in range(0, len(spots), 2)]
         entries, seats, exits = layout.cells["P"], layout.cells["o"], layout.cells["O"]
         self.packing_stations = [PackingStation(self, i, entries[i], seats[i], exits[i]) for i in range(len(entries))]
@@ -236,7 +237,8 @@ class WarehouseEngine(mesa.Model):
         if nearest and robot.charge and robot.charge.phase == "charge":
             queue = max(0, queue - 1)  # ne pas se compter soi-même
         return EnergyContext(shared["hour"], shared["now"], shared["peak"], shared["delay"], shared["offpeak"],
-                             len(operational), sum(r.charge is not None for r in operational), queue, self.open_count)
+                             len(operational), sum(r.charge is not None for r in operational), queue, self.open_count,
+                             robot.name)
 
     def dispatcher_fatigue(self) -> float:
         """Fatigue du dispatcher humain : elle monte de 0 à 1 en huit heures (hypothèse de simulation)."""

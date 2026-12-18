@@ -109,3 +109,19 @@ def test_every_chapter_runs(index):
     assert not session.agenda
     for world in session.worlds:
         assert world.engine.metrics.counters["collisions"] == 0
+
+
+def test_cutting_the_server_only_stops_the_centralised_side():
+    """Chapitre « On coupe le serveur central » : à gauche plus aucune mission attribuée, à droite tout continue."""
+    index = next(i for i, c in enumerate(load_chapters()) if "serveur central" in c["title"])
+    session = Session()
+    session.handle(parse_command({"type": "chapter", "index": index}))
+    left, right = (w.engine for w in session.worlds)
+    assert left.allocator.centralized and not right.allocator.centralized
+    session.advance(60)
+    assert left.central_down and right.central_down
+    before = [e.metrics.counters["taches_attribuees"] for e in (left, right)]
+    session.advance(240)
+    after = [e.metrics.counters["taches_attribuees"] for e in (left, right)]
+    assert after[0] == before[0] and after[1] > before[1]
+    session.close()

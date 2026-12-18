@@ -9,3 +9,24 @@ couts:
     superviseur: 32.0
   robot_horaire: 3.2        # amortissement + maintenance par robot et par heure d'exploitation
   emballeuse_horaire: 9.0   # machine d'emballage automatique (mode robotisé uniquement)
+# Modèle d'emplois (§11.1). Les productivités viennent de la simulation (campagnes `modes` et `capacite`) ;
+# tout le reste est une hypothèse, que l'analyse de sensibilité fait varier de ±50 %.
+emplois:
+  reference_emplois: 100            # taille de l'entrepôt manuel de départ, en postes
+  part_fixe_reference: 0.08         # encadrement et administration
+  quais_pour_100_commandes_h: 1.6   # postes de quai et de transport pour 100 commandes par heure
+  robots_par_technicien: 12         # par équipe
+  robots_par_superviseur: 25
+  qualite_pour_100_commandes_h: 0.8
+  planification_et_donnees: 2       # postes de prévision, de dimensionnement et d'analyse, modes robotisés
+  volume_supplementaire: 0.40       # croissance du volume permise par la capacité gagnée (mode hybride)
+  volume_supplementaire_robots: 0.40
+  penibilite:                       # indice de 0 (aucune) à 10, avis d'expert supposé
+    preparateur: 8
+    operateur: 4
+    technicien: 3
+    superviseur: 1
+    qualite: 2
+    quais: 6
+    planification: 1
+    encadrement: 1

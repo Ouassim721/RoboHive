@@ -84,7 +84,11 @@ class Session:
         for section, field in (("allocation", "strategy"), ("planning", "strategy"), ("energy", "policy")):
             if value := getattr(command, section):
                 overrides[section] = {field: value}
-        if command.view == "split":
+        if command.view == "split" and command.compare_allocation:
+            left = deep_merge(overrides, {"allocation": {"strategy": command.compare_allocation}})
+            plans = [("Serveur central" if command.compare_allocation == "hungarian" else "Comparaison", left),
+                     ("RoboHive", overrides)]
+        elif command.view == "split":
             plans = [("Référence : FIFO, chemins réactifs, recharge à 20 %", deep_merge(overrides, REFERENCE)),
                      ("RoboHive", overrides)]
         elif command.view == "challenge":

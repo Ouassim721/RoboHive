@@ -200,6 +200,7 @@ export interface World {
 }
 
 export interface Meta {
+  figures: { file: string; title: string }[];
   scenarios: { name: string; description: string }[];
   replays: string[];
   chapters: { title: string; minutes: number | null; notes: string }[];

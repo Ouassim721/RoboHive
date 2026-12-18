@@ -1,6 +1,6 @@
 # D5 : on coupe le serveur central pendant deux heures.
 question: "Qui continue à travailler quand le serveur central tombe ?"
-seeds: 6
+seeds: 8
 series: true
 scenarios: [panne_serveur_central]
 variants:

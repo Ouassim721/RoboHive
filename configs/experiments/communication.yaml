@@ -1,6 +1,6 @@
 # D5 : que coûte la communication, et que se passe-t-il quand elle se dégrade ?
 question: "Quel compromis entre performance, nombre de messages et robustesse ?"
-seeds: 6
+seeds: 8
 scenarios: [panne_robot]
 variants:
   "Centralisé, 0 %": { allocation: { strategy: hungarian } }

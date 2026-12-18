@@ -1,10 +1,85 @@
-# Scénario de soutenance (§10.5). `after` est compté en pas (10 s simulées) depuis le début du chapitre.
+# Scénario de soutenance (§10.5) : huit chapitres, environ 11 minutes.
+# `after` est compté en pas (10 s simulées) depuis le début du chapitre ; à la vitesse ×1, 120 pas durent une minute.
+# Chaque chapitre repart d'une scène neuve et identique : on peut les jouer dans le désordre ou les recommencer.
 chapters:
   - title: "Visite de l'entrepôt"
     minutes: 1
-    ticks: 120
-    notes: "Présenter les zones, la légende et un robot (clic : fiche BDI)."
-    start: { scenario: journee_type, skip_to: 9.0 }
+    notes: "Montrer les zones et la légende, puis cliquer sur un robot : croyances, désirs, intention."
+    start: { scenario: journee_type, skip_to: 9.5 }
     speed: 0.5
     captions:
-      - { after: 0, text: "Chaque robot est un agent autonome : sa bulle dit ce qu'il veut faire, et pourquoi." }
+      - { after: 0, text: "Douze robots, quatre stations d'emballage, une équipe humaine. Personne ne dicte les trajets." }
+      - { after: 20, text: "Chaque robot dit ce qu'il veut faire, et pourquoi. Cliquez sur l'un d'eux pour voir ses croyances." }
+      - { after: 42, text: "Un robot s'arrête toujours quand une personne approche : cette règle passe avant tout le reste." }
+
+  - title: "Un camion arrive"
+    minutes: 1.5
+    notes: "Onglet Réception : image, classe prévue, confiance. Suivre une palette douteuse jusqu'au contrôle qualité."
+    # Graine choisie pour que le réseau se trompe pendant le chapitre : c'est le cas intéressant à montrer.
+    start: { scenario: arrivee_massive, skip_to: 7.2, seed: 3 }
+    speed: 1.25
+    captions:
+      - { after: 0, text: "Trois camions arrivent en même temps. Les robots vont décharger les palettes." }
+      - { after: 50, text: "Pour les vêtements, un réseau de neurones reconnaît l'article à partir de son image." }
+      - { after: 92, text: "Il hésite sur cette palette : il ne devine pas, il l'envoie au contrôle qualité." }
+      - { after: 206, text: "Une personne a vérifié et corrigé : le réseau s'était trompé. L'humain garde la décision." }
+
+  - title: "Les robots négocient"
+    minutes: 1.5
+    notes: "Onglet Messages, filtrer « propose ». Traits pointillés : appels d'offres. Traits pleins : chemins réservés."
+    start: { scenario: interblocage, skip_to: 9.4, allocation: cnp }
+    speed: 0.75
+    captions:
+      - { after: 0, text: "Une mission est annoncée, les robots disponibles répondent avec leur coût, le moins cher l'emporte." }
+      - { after: 45, text: "Ici, un seul couloir d'une case relie les deux zones : c'est le piège classique." }
+      - { after: 90, text: "Chaque robot réserve ses cases à l'avance. Celui qui n'a pas la priorité attend, sans bloquer." }
+
+  - title: "Anticiper le pic"
+    minutes: 1.5
+    notes: "À gauche la référence, à droite RoboHive. Comparer le nombre de robots en charge au moment du pic (13 h 30)."
+    start: { scenario: pic_energie, view: split, skip_to: 12.6 }
+    speed: 2
+    captions:
+      - { after: 0, text: "Même entrepôt, mêmes commandes. La prévision annonce un pic à 13 h 30." }
+      - { after: 90, text: "À droite, les robots se rechargent à tour de rôle avant le pic." }
+      - { after: 324, text: "13 h 30 : le pic commence. Regardez combien de robots travaillent de chaque côté." }
+
+  - title: "Un robot tombe en panne"
+    minutes: 1
+    notes: "Le robot en panne est en rouge. Ses missions sont remises aux enchères ; un technicien vient le réparer."
+    start: { scenario: journee_type, skip_to: 10.5 }
+    speed: 1
+    actions:
+      - { after: 20, action: robot_breakdown }
+    captions:
+      - { after: 0, text: "Tout va bien... pour l'instant." }
+      - { after: 20, text: "Panne ! Le robot prévient les autres, et sa mission est remise aux enchères." }
+      - { after: 60, text: "Les autres contournent l'obstacle. Un technicien se déplace : réparer reste un métier humain." }
+
+  - title: "On coupe le serveur central"
+    minutes: 1
+    notes: "À gauche, un serveur décide pour tous. À droite, les robots négocient. Le serveur est coupé à la même seconde."
+    start: { scenario: journee_type, view: split, compare_allocation: hungarian, skip_to: 10.5 }
+    speed: 2
+    actions:
+      - { after: 40, action: central_down }
+    captions:
+      - { after: 0, text: "À gauche, un serveur central décide. À droite, les robots négocient entre eux." }
+      - { after: 40, text: "On coupe le serveur central." }
+      - { after: 110, text: "À gauche, plus personne ne distribue le travail. À droite, un robot est élu et tout continue." }
+
+  - title: "À vous de jouer"
+    minutes: 1.5
+    notes: "Inviter l'enseignant : cliquer une mission, puis un robot. L'IA reçoit exactement les mêmes commandes."
+    start: { scenario: defiez_ia, view: challenge, skip_to: 10.2 }
+    speed: 1
+    captions:
+      - { after: 0, text: "Vous êtes le dispatcher. Choisissez une mission, puis un robot. En face, l'IA a les mêmes commandes." }
+
+  - title: "Résultats et emplois"
+    minutes: 1.5
+    notes: "Onglet Résultats : figures D1 à D8, puis le panneau Emplois. Dire clairement ce qui est mesuré et ce qui est supposé."
+    start: { scenario: journee_type, skip_to: 14.0 }
+    speed: 1
+    captions:
+      - { after: 0, text: "L'entrepôt continue de travailler pendant que nous regardons les résultats mesurés." }

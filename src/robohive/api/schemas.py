@@ -27,6 +27,8 @@ class StartCommand(Command):
     allocation: Allocation | None = None
     planning: Planning | None = None
     energy: EnergyPolicyName | None = None
+    # En écran partagé : à gauche, ne changer que l'allocation au lieu de prendre toute la référence naïve.
+    compare_allocation: Allocation | None = None
     skip_to: float | None = Field(None, ge=0, le=48)
 
 

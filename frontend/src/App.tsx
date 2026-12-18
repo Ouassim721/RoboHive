@@ -13,6 +13,7 @@ import { Legend } from "./panels/Legend";
 import { MessagesPanel } from "./panels/MessagesPanel";
 import { OrdersPanel } from "./panels/OrdersPanel";
 import { ReceptionPanel } from "./panels/ReceptionPanel";
+import { ResultsPanel } from "./panels/ResultsPanel";
 import { RobotPanel } from "./panels/RobotPanel";
 import { TopBar } from "./panels/TopBar";
 import { connect, state, useStore } from "./store";
@@ -23,6 +24,7 @@ const TABS = {
   messages: { label: "Messages", view: MessagesPanel },
   courbes: { label: "Courbes", view: ChartsPanel },
   reception: { label: "Réception", view: ReceptionPanel },
+  resultats: { label: "Résultats", view: ResultsPanel },
   reglages: { label: "Réglages", view: ControlPanel },
   soutenance: { label: "Soutenance", view: ChaptersPanel },
 } as const;

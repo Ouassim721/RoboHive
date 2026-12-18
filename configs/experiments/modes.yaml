@@ -1,0 +1,9 @@
+# D6 : humains seuls, robots seuls, ou ensemble ?
+question: "Quel mode d'exploitation offre le meilleur compromis entre service, pénibilité et coût ?"
+seeds: 8
+scenarios: [manuel_vs_hybride_vs_robots]
+variants:
+  "M1 manuel": { mode: manual, humans: { n_pickers: 12 } }
+  "M2 robotisé": { mode: robots }
+  "M3 hybride": { mode: hybrid }
+kpis: [commandes_emballees, taux_a_temps, delai_moyen_min, marche_humaine_km, marche_par_preparateur_km, erreurs_preparation, cout_par_commande]

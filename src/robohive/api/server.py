@@ -27,6 +27,7 @@ from robohive.api.replay import list_replays
 from robohive.api.schemas import parse_command
 from robohive.api.session import Session, load_chapters
 from robohive.core.config import CONFIGS, ROOT, list_scenarios, read_yaml
+from robohive.metrics.economics import jobs_report
 
 FRAME_SECONDS = 1 / 20
 SLOW_SECONDS = 0.5
@@ -96,6 +97,25 @@ async def lifespan(application: FastAPI):
     application.state.hub.session.close()
 
 
+FIGURE_TITLES = {
+    "d1_allocation": "D1 et D8. Négocier vaut mieux qu'une règle naïve ou qu'un dispatcher humain",
+    "d2_planification": "D2. Les réservations suppriment les interblocages",
+    "d3_disponibilite": "D3. Robots disponibles autour du pic",
+    "d3_energie": "D3. Quatre politiques de recharge",
+    "d3_prevision": "Prévision des commandes sur de vraies ventes",
+    "d4_politiques": "D4. Politiques de recharge : calculées et apprises",
+    "d4_apprentissage": "D4. Le Q-Learning rejoint la solution exacte",
+    "d4_federe": "Apprendre seul ou ensemble",
+    "d5_panne_centrale": "D5. Le serveur central tombe : qui continue ?",
+    "d5_messages": "D5. Le prix de la communication",
+    "d6_modes": "D6. Humains, robots, ou les deux",
+    "d7_resilience": "D7. Black Friday et pannes",
+    "f9_rangement": "Ranger selon les ventes",
+    "f10_vision": "Réception : quand appeler un humain ?",
+    "f16_dimensionnement": "Combien de robots et de bornes ?",
+    "f19_emplois": "Emplois selon l'organisation",
+    "f20_ray": "Campagne séquentielle contre Ray"}
+
 app = FastAPI(title="RoboHive", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
@@ -113,7 +133,18 @@ def meta() -> dict[str, Any]:
                  for n in list_scenarios()]
     chapters = [{"title": c["title"], "minutes": c.get("minutes"), "notes": c.get("notes", "")}
                 for c in load_chapters()]
-    return {"scenarios": scenarios, "replays": list_replays(), "chapters": chapters}
+    figures = [{"file": f"{name}.png", "title": title} for name, title in FIGURE_TITLES.items()
+               if (FIGURES / f"{name}.png").exists()]
+    return {"scenarios": scenarios, "replays": list_replays(), "chapters": chapters, "figures": figures}
+
+
+@app.get("/api/jobs")
+def jobs() -> dict[str, Any]:
+    """Modèle d'emplois (F19), calculé à partir des capacités mesurées."""
+    report = jobs_report()
+    if report is None:
+        raise HTTPException(404, "Campagne « capacite » pas encore lancée")
+    return report
 
 
 @app.get("/api/state")

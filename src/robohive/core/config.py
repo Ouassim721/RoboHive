@@ -33,6 +33,7 @@ class FleetConfig(Strict):
     """Flotte de robots."""
 
     n_robots: int = 12
+    n_chargers: int | None = Field(None, ge=2)  # places de recharge utilisées (toutes celles du plan par défaut)
     capacity_units: int = 14
     capacity_orders: int = 3
     capacity_parcels: int = 4
@@ -58,6 +59,7 @@ class EnergyConfig(Strict):
     """Politique de recharge et tarifs."""
 
     policy: EnergyPolicyName = "predictive"
+    q_table: Literal["q_learning", "programmation_dynamique", "federe"] = "q_learning"
     threshold: float = 20.0
     threshold_target: float = 100.0
     opportunistic_below: float = 75.0

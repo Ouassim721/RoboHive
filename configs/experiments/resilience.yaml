@@ -1,0 +1,8 @@
+# D7 : pannes et Black Friday, référence naïve contre RoboHive.
+question: "Le système se réorganise-t-il quand tout va mal ?"
+seeds: 8
+scenarios: [black_friday, panne_robot, allee_bloquee, reseau_degrade, panne_serveur_central]
+variants:
+  "Référence": { allocation: { strategy: fifo }, planning: { strategy: reactive }, energy: { policy: threshold } }
+  "RoboHive": {}
+kpis: [commandes_emballees, taux_a_temps, delai_moyen_min, reallocations, robots_a_plat, collisions]

@@ -8,7 +8,10 @@ Usage : python -m robohive.experiments.plots
 
 from __future__ import annotations
 
+import json
+
 import matplotlib
+import matplotlib.colors
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -163,9 +166,162 @@ def central_failure() -> None:
     save(fig, "d5_panne_centrale")
 
 
+def forecasting() -> None:
+    """D3 : erreurs des méthodes de prévision, et une semaine de ventes réelles jamais vue à l'entraînement."""
+    detail, report = load("prevision_test", ""), RESULTS / "prevision.json"
+    if detail is None or not report.exists():
+        return
+    real = json.loads(report.read_text(encoding="utf-8"))["ventes_reelles"]["scores"]
+    table = pd.DataFrame({"variante": list(real), "MAE_moy": [v["MAE"] for v in real.values()], "MAE_ecart": 0.0})
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 2.9), width_ratios=[1, 1.7], layout="constrained")
+    bars(left, table, "MAE", "Erreur moyenne (commandes par demi-heure)", {"Forêt aléatoire", "LightGBM", "LSTM"},
+         digits=2)
+    detail["date"] = pd.to_datetime(detail["date"])
+    week = detail[(detail["date"] >= "2011-11-14") & (detail["date"] < "2011-11-19")].reset_index(drop=True)
+    right.plot(week.index, week["orders"], color=GREY, lw=1.6, label="Réel")
+    right.plot(week.index, week["LightGBM"], color=BLUE, lw=2, label="Prévu par LightGBM")
+    starts = week.index[week["date"] != week["date"].shift()]
+    right.set(title="Une semaine de ventes réelles, hors entraînement", xticks=starts + 15, xlim=(0, len(week)),
+              ylim=(0, None))
+    right.set_xticklabels([f"{d:%d/%m}" for d in week["date"].unique()])
+    right.grid(axis="y", color=GRID, lw=0.8)
+    right.legend(loc="upper left", ncols=2)
+    right.set_ylim(0, right.get_ylim()[1] * 1.15)
+    save(fig, "d3_prevision")
+
+
+def policy_maps() -> None:
+    """D4 : politiques lisibles, batterie × demande -> action, selon γ puis selon la méthode."""
+    from robohive.learning.rl.mdp import DEMANDS, encode
+
+    path = RESULTS / "rl_politiques.npz"
+    if not path.exists():
+        return
+    tables = np.load(path)
+    names = [("gamma_0.5", "Exacte, γ = 0,5"), ("gamma_0.9", "Exacte, γ = 0,9"), ("gamma_0.97", "Exacte, γ = 0,97"),
+             ("q_learning", "Q-Learning, γ = 0,97")]
+    colors = ["#cfe0f7", "#f47230", "#e3e8ee"]  # travailler, charger, attendre
+    fig, axes = plt.subplots(1, 4, figsize=(10, 2.6), sharey=True, layout="constrained")
+    for ax, (key, title) in zip(axes, names, strict=True):
+        best = tables[key].argmax(axis=1)
+        grid = np.array([[best[encode(b, d, 0, 0)] for b in range(10)] for d in range(4)])
+        ax.imshow(grid, cmap=matplotlib.colors.ListedColormap(colors), vmin=0, vmax=2, aspect="auto")
+        for d in range(4):
+            for b in range(10):
+                ax.text(b, d, "TCA"[grid[d, b]], ha="center", va="center", fontsize=7.5,
+                        color="white" if grid[d, b] == 1 else MUTED)
+        ax.set(title=title, xlabel="batterie (%)", xticks=[-0.5, 4.5, 9.5], yticks=range(4))
+        ax.set_xticklabels(["0", "50", "100"])
+        ax.set_yticklabels(DEMANDS)
+        ax.vlines(np.arange(0.5, 9), -0.5, 3.5, color="white", lw=2)
+        ax.hlines(np.arange(0.5, 3), -0.5, 9.5, color="white", lw=2)
+        ax.tick_params(length=0)
+        ax.spines[:].set_visible(False)
+    fig.supxlabel("T : travailler    C : charger    A : attendre    (heures pleines, aucune file à la borne)",
+                  fontsize=9, color=MUTED)
+    save(fig, "d4_politiques")
+
+
+def learning_curves() -> None:
+    """D4 : convergence vers la solution exacte, puis apprentissage dans l'environnement réaliste."""
+    theory, curves, report = load("rl_convergence", ""), load("rl_courbes", ""), RESULTS / "rl.json"
+    if theory is None or curves is None:
+        return
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3), layout="constrained")
+    mean = theory.groupby("essais")[["part_de_l_optimum", "actions_identiques"]].mean() * 100
+    left.axhline(100, color=GREY, lw=1.5, ls="--")
+    left.plot(mean.index / 1000, mean["part_de_l_optimum"], color=SERIES[0], lw=2, label="Valeur obtenue")
+    left.plot(mean.index / 1000, mean["actions_identiques"], color=SERIES[1], lw=2, label="Actions identiques")
+    left.set(title="Q-Learning comparé à la solution exacte (%)", xlabel="milliers d'essais", ylim=(0, 108))
+    left.legend(loc="lower right")
+    for color, (name, part) in zip(SERIES, curves.groupby("methode", sort=False), strict=False):
+        grouped = part.groupby("journee")["recompense"].mean().rolling(60, min_periods=10).mean()
+        right.plot(grouped.index, grouped, color=color, lw=2, label=name)
+    baseline = json.loads(report.read_text(encoding="utf-8"))["seuil_20"]["recompense"]
+    right.axhline(baseline, color=GREY, lw=1.5, ls="--")
+    right.text(5000, baseline - 4, "recharge à 20 %", color=MUTED, ha="right", va="top")
+    right.set(title="Récompense par journée pendant l'apprentissage", xlabel="journées simulées")
+    right.legend(loc="lower right", bbox_to_anchor=(1, 0.12))
+    for ax in (left, right):
+        ax.grid(axis="y", color=GRID, lw=0.8)
+    save(fig, "d4_apprentissage")
+
+
+def federated() -> None:
+    """F15 : apprendre seul ou ensemble."""
+    if (table := load("federe", "")) is None:
+        return
+    fig, ax = plt.subplots(figsize=(6, 2.8), layout="constrained")
+    for color, (name, part) in zip(SERIES, table.groupby("mode"), strict=False):
+        mean = part.groupby("journees_par_robot")["recompense"].mean()
+        ax.plot(mean.index, mean, color=color, lw=2, marker="o", ms=5, label=name.capitalize())
+    ax.set(title="Récompense selon l'expérience de chaque robot", xlabel="journées vécues par chaque robot")
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.legend(loc="lower right")
+    save(fig, "d4_federe")
+
+
+def learned_in_warehouse() -> None:
+    """D4 : les politiques apprises face aux autres, dans l'entrepôt complet."""
+    learned, others = load("apprentissage"), load("energie")
+    if learned is None or others is None:
+        return
+    learned = learned[learned["scenario"] == "pic_energie"]
+    table = pd.concat([others[~others["variante"].str.startswith("E3")], learned]).reset_index(drop=True)
+    row_of_bars(table, [("taux_a_temps", "Commandes à temps (%)", 100, 0),
+                        ("delai_moyen_min", "Délai moyen (min)", 1, 0),
+                        ("cout_energie", "Électricité (€)", 1, 2)], set(learned["variante"]), "d4_entrepot")
+
+
+def vision() -> None:
+    """F10 : part traitée sans humain et erreurs restantes, selon le seuil de confiance."""
+    path = RESULTS / "vision.json"
+    if not path.exists():
+        return
+    report = json.loads(path.read_text(encoding="utf-8"))
+    table = pd.DataFrame([{"variante": f"Seuil {float(t):.0%}".replace("%", " %"), "auto_moy": v["automatique"] * 100,
+                           "auto_ecart": 0, "err_moy": v["erreur_automatique"] * 100, "err_ecart": 0}
+                          for t, v in report["seuils"].items()])
+    fig, axes = plt.subplots(1, 2, figsize=(10, 2.5), layout="constrained")
+    bars(axes[0], table, "auto", "Palettes rangées sans intervention (%)", {"Seuil 80 %"}, digits=0)
+    bars(axes[1], table, "err", "Erreurs parmi elles (%)", {"Seuil 80 %"}, digits=1, labels=False)
+    save(fig, "f10_vision")
+
+
+def slotting() -> None:
+    """F9 : effet du rangement."""
+    if (table := load("rangement")) is not None:
+        row_of_bars(table, [("distance_par_commande_m", "Distance par commande (m)", 1, 0),
+                            ("delai_moyen_min", "Délai moyen (min)", 1, 0),
+                            ("taux_a_temps", "Commandes à temps (%)", 100, 0)],
+                    {str(table.loc[table["distance_par_commande_m_moy"].idxmin(), "variante"])}, "f9_rangement", 2.0)
+
+
+def modes() -> None:
+    """D6 : les trois modes d'exploitation."""
+    if (table := load("modes")) is not None:
+        row_of_bars(table, [("taux_a_temps", "Commandes à temps (%)", 100, 0),
+                            ("marche_par_preparateur_km", "Marche par préparateur (km)", 1, 1),
+                            ("cout_par_commande", "Coût par commande (€)", 1, 2)], {"M3 hybride"}, "d6_modes", 2.0)
+
+
+def resilience() -> None:
+    """D7 : référence contre RoboHive dans cinq situations dégradées."""
+    if (table := load("resilience")) is None:
+        return
+    titles = {"black_friday": "Black Friday", "panne_robot": "Pannes de robots", "allee_bloquee": "Allées bloquées",
+              "reseau_degrade": "30 % de pertes", "panne_serveur_central": "Serveur coupé"}
+    fig, axes = plt.subplots(1, 5, figsize=(10, 1.9), layout="constrained")
+    for i, (ax, (scenario, title)) in enumerate(zip(axes, titles.items(), strict=True)):
+        bars(ax, table[table["scenario"] == scenario], "taux_a_temps", title, {"RoboHive"}, 100, labels=i == 0)
+    fig.suptitle("Commandes parties à temps (%)", x=0.01, ha="left", fontsize=10, color=MUTED)
+    save(fig, "d7_resilience")
+
+
 def main() -> None:
     """Trace tout ce qui peut l'être."""
-    for draw in (allocation, planning, energy, communication, central_failure):
+    for draw in (allocation, planning, energy, communication, central_failure, forecasting, policy_maps,
+                 learning_curves, federated, learned_in_warehouse, vision, slotting, modes, resilience):
         draw()
 
 
