@@ -16,7 +16,7 @@ Windows 11, i5-1335U (12 fils), 31,6 Go de RAM, pas de GPU CUDA, Python 3.11, No
 - [x] 2 — Visualisation v1
 - [x] 3 — Chemins coopératifs et sécurité
 - [x] 4 — SMA et communication
-- [ ] 5 — Prévision et énergie prédictive
+- [x] 5 — Prévision et énergie prédictive
 - [ ] 6 — Apprentissage par renforcement
 - [ ] 7 — Humains, modes, réception intelligente
 - [ ] 8 — Résilience
